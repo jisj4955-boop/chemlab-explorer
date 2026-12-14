@@ -9,7 +9,7 @@
 | 院系 | 化学与分子工程学院 |
 | 项目名称 | ChemLab · 普通化学虚拟实验台（chemlab-explorer） |
 | 仓库地址 | https://github.com/jisj4955-boop/chemlab-explorer |
-| 评阅版本 | v0.1.0-beta.1（仓库最新提交） |
+| 评阅版本 | v0.1.0-beta.1 · 代码提交 `a532d55`；其后提交仅改文档与 PDF |
 | 技术栈 | 原生 JavaScript（ES Module）+ Vite 构建 + three.js 场景 + Vitest 测试 |
 | 日期 | 2026 年 12 月 |
 

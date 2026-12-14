@@ -12,7 +12,7 @@ ChemLab 是一个**纯前端、可离线运行**的普通化学学习平台：�
 | 院系 | 化学与分子工程学院 |
 | 课程 | 计算概论（2026 秋）大作业 |
 | 仓库 | <https://github.com/jisj4955-boop/chemlab-explorer> |
-| 评阅版本 | `v0.1.0-beta.1`（以仓库最新一次提交为准，PDF 内同步标注） |
+| 评阅版本 | `v0.1.0-beta.1` · 代码提交 [`a532d55`](https://github.com/jisj4955-boop/chemlab-explorer/commit/a532d55191bce1016d8fd3d90e38eb4e654f2ef0)；此后的提交仅涉及文档与 PDF 排版 |
 | 运行环境 | Node.js ≥ 20.19，npm ≥ 10，纯前端无外部服务 |
 | 相关文档 | [`docs/REPORT.md`](docs/REPORT.md)（本 README 的提交版摘要）、[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)、[`docs/TESTING.md`](docs/TESTING.md)、[`docs/AI-COLLABORATION.md`](docs/AI-COLLABORATION.md) |
 
