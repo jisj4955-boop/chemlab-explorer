@@ -39,7 +39,12 @@ describe('题库结构', () => {
         expect(question.skill, question.id).toBeTruthy();
         expect(question.prompt.length, question.id).toBeGreaterThan(5);
         expect(question.why.length, question.id).toBeGreaterThan(30);
-        expect(question.sourceType, question.id).toBe('original');
+        // sourceType 记录题干文字的来源：original = 自行撰写，adapted = 由教材课后题改写。
+        // 两种都允许；若标 adapted，必须给出出处，便于评阅核对。
+        expect(['original', 'adapted'], question.id).toContain(question.sourceType);
+        if (question.sourceType === 'adapted') {
+          expect(question.adaptedFrom, question.id).toMatch(/普通化学原理|第\s*\d+\s*章/);
+        }
       }
     }
   });
