@@ -30,6 +30,7 @@ const BENCH_OPERATIONS = Object.entries({
   'ml-measure-diameter': '读取并记录水槽内径',
   'ml-calibrate': '记录量筒读数并校准每滴体积',
   'ml-record': '记录铺膜数据',
+  'ml-empty': '倒空废液缸并回收',
 }).map(([id, label]) => action(id, label));
 
 function results(values) {
@@ -158,8 +159,8 @@ export const INTRO_CAPSTONE = {
     },
     {
       id: 'mono-repeat', title: '阶段 4｜换水重铺做平行测定',
-      brief: '把水槽配对到废液缸，亲手倒空旧水；再加水、撒粉、铺膜，记录第二次滴数。',
-      help: '两次滴数接近说明结果可靠；差得多说明终点判断或操作有问题。每次铺膜只能记录一次，平行数据会分别保留。',
+      brief: '把水槽配对到废液缸，亲手倒空旧水；废液缸满了就先倒空回收。再加水、撒粉、铺膜，记录第二次滴数。',
+      help: '两次滴数接近说明结果可靠；差得多说明终点判断或操作有问题。每次铺膜要铺满才能记录，一槽只能记一次，平行数据会分别保留。',
       operations: BENCH_OPERATIONS,
       done: (v) => repeatComplete(v.mono),
     },

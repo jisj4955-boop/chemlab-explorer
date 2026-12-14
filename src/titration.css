@@ -40,10 +40,13 @@
 .titration-object:active { cursor: grabbing; }
 .titration-object > svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 7px 5px rgba(48, 76, 68, .09)); pointer-events: none; }
 .titration-object svg text { font-size: 16px; }
+/* 单分子膜台面上的仪器是矢量刻度图，标注要按图纸比例缩放，不能被滴定台的 16px 规则放大 */
+.mono-bench .titration-object svg text { font-size: 9px; }
 .titration-object.object-buret { z-index: 5; width: 126px; height: 275px; }
 .titration-object.object-flask { width: 142px; height: 145px; }
 .titration-object.object-pipette { width: 80px; height: 190px; }
 .titration-object.object-beaker { width: 118px; height: 125px; }
+.titration-object.object-waste { width: 150px; height: 150px; }
 .titration-object.object-cylinder { width: 76px; height: 172px; }
 .titration-object.object-dropper { width: 66px; height: 132px; }
 .titration-object.object-bottle { z-index: 4; width: 84px; height: 158px; }
@@ -60,10 +63,8 @@
 .titration-object > svg { transform-origin: 50% 92%; transition: transform .16s ease .2s; }
 .titration-bench.is-pouring-bench .titration-object,
 .titration-bench.is-pouring-bench .titration-object > svg { transition: none; }
-.pour-stream { position: absolute; z-index: 7; height: 5px; border-radius: 3px; background-image: linear-gradient(90deg, transparent 0 3px, var(--stream-color, #7ec8c0) 6px calc(100% - 6px), transparent calc(100% - 3px) 100%); box-shadow: 0 1px 3px rgba(58, 92, 84, .2); transform-origin: 0 50%; pointer-events: none; animation: pour-stream-pulse .6s ease-in-out infinite; }
-.pour-stream::after { position: absolute; inset: 0; border-radius: 3px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .55) 0 4px, transparent 4px 14px); animation: pour-stream-flow .45s linear infinite; content: ''; }
-@keyframes pour-stream-flow { from { background-position: 0 0; } to { background-position: 14px 0; } }
-@keyframes pour-stream-pulse { 0%, 100% { opacity: .92; } 50% { opacity: .72; } }
+.pour-stream { position: absolute; inset: 0; z-index: 12; overflow: visible; pointer-events: none; animation: pour-stream-pulse 1.1s ease-in-out infinite; }
+@keyframes pour-stream-pulse { 0%, 100% { opacity: .95; } 50% { opacity: .78; } }
 .selected-instrument-panel { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; padding: 16px 14px; border: 1px solid #dce7e2; border-radius: 14px; background: #fff; }
 .titration-control { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid #e7eeeb; }
 .titration-control > h3 { margin: 0 0 10px; color: #345a52; font-size: 16px; letter-spacing: .04em; }
@@ -128,11 +129,11 @@
 @media (max-width: 760px) {
   .simulator-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
   .titration-statusbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .titration-playground { display: flex; flex-direction: column; }
+  .titration-playground { display: flex; flex-direction: column; align-items: stretch; }
   .titration-shelf { position: static; max-height: none; border: 0; border-bottom: 1px solid #dce7e2; border-radius: 0; }
   .shelf-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .shelf-reagents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .titration-bench { height: 520px; }
+  .titration-bench { width: 100%; min-height: 420px; height: 62vh; max-height: 560px; }
   .selected-instrument-panel { display: block; }
   .lab-panel-main { display: block; }
   .selected-empty { text-align: center; }
@@ -150,6 +151,7 @@
   .titration-object.object-dropper { width: 58px; height: 116px; }
   .titration-object.object-bottle { width: 70px; height: 132px; }
   .titration-object.object-beaker { width: 96px; height: 104px; }
+  .titration-object.object-waste { width: 122px; height: 122px; }
   .empty-bench { width: 230px; }
 }
 

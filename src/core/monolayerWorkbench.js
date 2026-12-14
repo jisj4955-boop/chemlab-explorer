@@ -2,6 +2,19 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const round = (value, digits = 4) => Number(value.toFixed(digits));
 
+/** 台面上已经站着别的东西时，把新器材顺次挪开，避免两件仪器叠在同一处。 */
+function freeSpot(state, x, y) {
+  let px = clamp(x, 3, 87);
+  let py = clamp(y, 2, 76);
+  let guard = 0;
+  while (state.objects.some((item) => Math.abs(item.x - px) < 10 && Math.abs(item.y - py) < 9) && guard < 14) {
+    px = clamp(px + 5, 3, 87);
+    py = clamp(py + 4, 2, 76);
+    guard += 1;
+  }
+  return { x: px, y: py };
+}
+
 /** 真实物理参数：仅后台铺膜模拟使用，学生拿到的是滴数、直径和溶液标签浓度。 */
 export const DROP_ML = 0.020;
 export const SOLUTION_CONCENTRATION = 6.0e-5;
@@ -16,7 +29,7 @@ export const MONOLAYER_INSTRUMENTS = {
   tray: { name: '圆形水槽（内径约 20 cm）', short: '水槽', capacity: 400, defaultX: 46, defaultY: 42 },
   cylinder: { name: '10 mL 量筒', short: '量筒', capacity: 10, defaultX: 18, defaultY: 56 },
   beaker: { name: '150 mL 烧杯（中转液体用）', short: '烧杯', capacity: 150, defaultX: 64, defaultY: 62 },
-  waste: { name: '500 mL 废液缸', short: '废液缸', capacity: 500, defaultX: 78, defaultY: 58 },
+  waste: { name: '1000 mL 废液缸', short: '废液缸', capacity: 1000, defaultX: 84, defaultY: 60 },
   dropper: { name: '胶头滴管', short: '滴管', capacity: 2, defaultX: 72, defaultY: 14 },
 };
 
@@ -189,26 +202,22 @@ export function applyMonolayerOperation(values, operationId, payload = {}) {
     if (type === 'bottle') {
       const reagent = ['stearic', 'water'].includes(payload.reagent) ? payload.reagent : null;
       if (!reagent) return unchanged(values, '只有硬脂酸溶液和蒸馏水是整瓶取用的。');
+      const spot = freeSpot(state, Number(payload.x) || BOTTLE_INSTRUMENT.defaultX, Number(payload.y) || BOTTLE_INSTRUMENT.defaultY);
       const objectId = `bottle-${state.nextId}`;
       state.nextId += 1;
-      state.objects.push(makeObject(
-        'bottle', objectId,
-        clamp(Number(payload.x) || BOTTLE_INSTRUMENT.defaultX, 3, 87),
-        clamp(Number(payload.y) || BOTTLE_INSTRUMENT.defaultY, 2, 76),
-        reagent,
-      ));
+      state.objects.push(makeObject('bottle', objectId, spot.x, spot.y, reagent));
       state.selectedId = objectId;
       return outcome(values, state, `把整瓶${MONOLAYER_REAGENTS[reagent].name}搬上了实验台。瓶里的液体会越倒越少。`);
     }
     const definition = MONOLAYER_INSTRUMENTS[type];
     if (!definition) return unchanged(values, '这件仪器不在本实验仪器架上。');
+    if (state.objects.some((item) => item.type === type)) {
+      return unchanged(values, `台面上已经有${definition.short}了，同一件器材只放一件，先用它再做别的。`);
+    }
     const objectId = `${type}-${state.nextId}`;
     state.nextId += 1;
-    state.objects.push(makeObject(
-      type, objectId,
-      clamp(Number(payload.x) || definition.defaultX, 3, 87),
-      clamp(Number(payload.y) || definition.defaultY, 2, 76),
-    ));
+    const spot = freeSpot(state, Number(payload.x) || definition.defaultX, Number(payload.y) || definition.defaultY);
+    state.objects.push(makeObject(type, objectId, spot.x, spot.y));
     state.selectedId = objectId;
     return outcome(values, state, `从仪器架取下${definition.name}，已放到实验台。`);
   }
@@ -255,7 +264,15 @@ export function applyMonolayerOperation(values, operationId, payload = {}) {
     const sourceObject = getObject(state, sourceKey);
     if (!sourceObject) return unchanged(values, '试剂不能凭空倒出来：先把整瓶试剂或源容器搬上台。');
     if (sourceObject.type === 'dropper') return unchanged(values, '滴管里的液体要一滴一滴数着加：配对后用"逐滴滴加"，不要整管倒。');
+    if (target.type === 'tray' && state.recorded) {
+      return unchanged(values, '这一槽水已经记过数据了：先把水槽里的水倒进废液缸，再重新加水，否则新的一组会挂在旧记录上。');
+    }
     const requested = clamp(Number(payload.ml) || 0.2, 0.01, 400);
+    const reagentTag = sourceObject.contents.reagent ?? sourceObject.reagent ?? null;
+    const targetReagent = target.contents.reagent ?? null;
+    if (reagentTag && targetReagent && target.contents.ml > 0.01 && reagentTag !== targetReagent) {
+      return unchanged(values, `${instrumentDefinition(target).short}里还有${MONOLAYER_REAGENTS[targetReagent]?.short ?? '别的液体'}，先把里面倒空再用，别把两种液体混在一起。`);
+    }
     const room = target.capacity - target.contents.ml;
     const available = sourceObject.contents.ml;
     const delivered = Math.min(requested, room, available);
@@ -263,7 +280,6 @@ export function applyMonolayerOperation(values, operationId, payload = {}) {
       if (room <= 0) return unchanged(values, `${instrumentDefinition(target).short}已经装满到 ${target.capacity} mL。`);
       return unchanged(values, `${instrumentDefinition(sourceObject).short}倒空了，里面没有液体了。`);
     }
-    const reagentTag = sourceObject.contents.reagent ?? sourceObject.reagent ?? null;
     const filled = { ...target, contents: { ml: round(target.contents.ml + delivered, 2), ...(reagentTag ? { reagent: reagentTag } : {}) } };
     state = replaceObject(state, filled);
     if (sourceObject) {
@@ -282,8 +298,13 @@ export function applyMonolayerOperation(values, operationId, payload = {}) {
     const note = target.type === 'tray'
       ? (filled.contents.ml < TRAY_MIN_WATER_ML ? `水面还没过槽底刻度线（需约 ${TRAY_MIN_WATER_ML} mL），膜铺不开。` : '水面已足够铺膜。')
       : '';
+    const wasteNote = sourceObject.type === 'tray' && target.type === 'waste'
+      ? (sourceObject.contents.ml - delivered > 0.01
+        ? `水槽里还剩 ${(sourceObject.contents.ml - delivered).toFixed(0)} mL，没倒净就还算同一组：倒空后再加水。`
+        : '水槽已倒空，可以重新加水做下一组。')
+      : '';
     const leftNote = `${instrumentDefinition(sourceObject).short}里还剩 ${Math.max(0, sourceObject.contents.ml - delivered).toFixed(0)} mL。`;
-    return outcome(values, state, `倒入 ${round(delivered, 2)} mL；${instrumentDefinition(target).short}内现 ${filled.contents.ml.toFixed(target.type === 'cylinder' ? 1 : 0)} mL。${leftNote}${note}`);
+    return outcome(values, state, `倒入 ${round(delivered, 2)} mL；${instrumentDefinition(target).short}内现 ${filled.contents.ml.toFixed(target.type === 'cylinder' ? 1 : 0)} mL。${leftNote}${note}${wasteNote}`);
   }
 
   if (operationId === 'ml-drops') {
@@ -293,6 +314,12 @@ export function applyMonolayerOperation(values, operationId, payload = {}) {
     if (!dropper || dropper.type !== 'dropper') return unchanged(values, '先把滴管配对到量筒或水槽上，再逐滴滴加。');
     if (!target || !['cylinder', 'tray'].includes(target.type)) return unchanged(values, '滴管要对着量筒（校准）或水槽（铺膜）滴。');
     if (dropper.contents.ml < DROP_ML - 1e-9) return unchanged(values, '滴管空了：把它和硬脂酸溶液配对，按住吸液。');
+    const dropperReagent = dropper.contents.reagent ?? null;
+    if (dropperReagent !== 'stearic') {
+      return unchanged(values, dropperReagent === 'water'
+        ? '滴管里装的是蒸馏水。往水面上滴清水铺不出膜——换成硬脂酸溶液重新吸液。'
+        : '滴管里不是硬脂酸溶液。先把它和硬脂酸溶液瓶配对、按住吸液，再逐滴滴加。');
+    }
     const requested = clamp(Math.round(Number(payload.count) || 1), 1, 400);
     const available = Math.floor((dropper.contents.ml + 1e-9) / DROP_ML);
     const count = Math.min(requested, available);
@@ -300,7 +327,7 @@ export function applyMonolayerOperation(values, operationId, payload = {}) {
       const volume = round(count * DROP_ML, 3);
       const nextMl = round(Math.min(target.capacity, target.contents.ml + volume), 3);
       state = replaceObject(state, { ...target, contents: { ml: nextMl } });
-      state = replaceObject(state, { ...dropper, contents: { ml: round(dropper.contents.ml - volume, 3) } });
+      state = replaceObject(state, { ...dropper, contents: { ...dropper.contents, ml: round(dropper.contents.ml - volume, 3) } });
       state.calibDrops += count;
       return outcome(values, state, `向量筒滴入 ${count} 滴（${volume.toFixed(2)} mL），累计 ${state.calibDrops} 滴、量筒 ${nextMl.toFixed(2)} mL。凑够约 1 mL 就可以做校准。`);
     }
@@ -321,7 +348,7 @@ export function applyMonolayerOperation(values, operationId, payload = {}) {
         over += 1;
       }
     }
-    state = replaceObject(state, { ...dropper, contents: { ml: round(dropper.contents.ml - count * DROP_ML, 3) } });
+    state = replaceObject(state, { ...dropper, contents: { ...dropper.contents, ml: round(dropper.contents.ml - count * DROP_ML, 3) } });
     state.totalDrops += count;
     state.spreadDrops += spread;
     state.overshootDrops += over;
@@ -337,6 +364,7 @@ export function applyMonolayerOperation(values, operationId, payload = {}) {
   if (operationId === 'ml-sprinkle') {
     const tray = getObject(state, payload.targetId ?? state.selectedId) ?? primaryObject(state, 'tray');
     if (!tray || tray.type !== 'tray') return unchanged(values, '滑石粉要撒在水槽的水面上。');
+    if (tray.contents.ml < TRAY_MIN_WATER_ML) return unchanged(values, `水槽里只有 ${Math.round(tray.contents.ml)} mL 水，粉撒下去只贴在槽底。先加水到 ${TRAY_MIN_WATER_ML} mL 以上。`);
     state.powderDoses += 1;
     state = replaceObject(state, tray);
     if (state.powderDoses === 1) return outcome(values, state, '轻轻撒上一层滑石粉：膜推开粉末的边界清晰可见。');
@@ -371,6 +399,9 @@ export function applyMonolayerOperation(values, operationId, payload = {}) {
   if (operationId === 'ml-record') {
     if (state.totalDrops <= 0) return unchanged(values, '还没有向水面滴加溶液。');
     if (state.recorded) return unchanged(values, '这一槽已经记录过了；倒入废液缸换水后再做下一组。');
+    if (state.coverage < 1) {
+      return unchanged(values, `膜还没铺满（当前 ${(state.coverage * 100).toFixed(1)}%）。这时记下的滴数偏小、算出的 Nₐ 会偏大，继续滴到粉圈不再扩大再记录。`);
+    }
     state.recorded = true;
     state.filmRuns += 1;
     state.filmHistory = [...state.filmHistory, {
@@ -385,6 +416,16 @@ export function applyMonolayerOperation(values, operationId, payload = {}) {
       ? `按你的数据：膜厚 ${results.thicknessNm.toFixed(3)} nm，Nₐ ≈ ${(results.avogadro / 1e23).toFixed(3)}×10²³ mol⁻¹。`
       : '还缺校准滴体积或水槽直径，先在阶段 1 补齐。';
     return outcome(values, state, `记录铺膜数据：共 ${state.totalDrops} 滴，其中 ${state.spreadDrops} 滴铺展、${state.overshootDrops} 滴在铺满后多加。${detail}`);
+  }
+
+  if (operationId === 'ml-empty') {
+    const waste = object?.type === 'waste' ? object : primaryObject(state, 'waste');
+    if (!waste) return unchanged(values, '实验台上还没有废液缸，先把废液缸放上台面。');
+    if (waste.contents.ml < 0.01) return unchanged(values, '废液缸是空的，不用倒。');
+    const dumped = waste.contents.ml;
+    state = replaceObject(state, { ...waste, contents: { ...waste.contents, ml: 0 } });
+    state.selectedId = waste.id;
+    return outcome(values, state, `把废液缸里的 ${dumped.toFixed(0)} mL 废液倒进回收桶，缸已清空，可以继续接下一组。`);
   }
 
   return unchanged(values, '这个实验台操作尚未定义。');

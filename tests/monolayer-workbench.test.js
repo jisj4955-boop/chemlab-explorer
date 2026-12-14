@@ -266,4 +266,62 @@ describe('单分子膜实验台的校准与铺膜', () => {
     }, lab);
     expect(next.values.mono.objects).toHaveLength(1);
   });
+
+  it('滴管里是蒸馏水时滴不出膜，也不计滴数', () => {
+    let { values, trayId, dropperId } = setup();
+    const waterId = values.mono.objects.find((item) => item.type === 'bottle' && item.reagent === 'water').id;
+    values = run(values, 'ml-pair', { source: waterId, target: dropperId });
+    values = run(values, 'ml-pour', { ml: 2 });
+    values = pairWater(values, trayId);
+    values = run(values, 'ml-pour', { ml: 250 });
+    values = run(values, 'ml-sprinkle', { targetId: trayId });
+    values = run(values, 'ml-pair', { source: dropperId, target: trayId });
+    const rejected = applyMonolayerOperation(values, 'ml-drops', { count: 5 });
+    expect(rejected.message).toContain('蒸馏水');
+    expect(rejected.values.mono.totalDrops).toBe(0);
+    expect(rejected.values.mono.coverage).toBe(0);
+  });
+
+  it('膜没铺满不允许记录，避免几滴就凑出一组平行数据', () => {
+    let { values, trayId, cylinderId, dropperId } = setup();
+    values = calibrate(values, cylinderId, dropperId);
+    values = pairWater(values, trayId);
+    values = run(values, 'ml-pour', { ml: 250 });
+    values = run(values, 'ml-sprinkle', { targetId: trayId });
+    values = fillDropper(values, dropperId);
+    values = run(values, 'ml-pair', { source: dropperId, target: trayId });
+    values = run(values, 'ml-drops', { count: 10 });
+    const rejected = applyMonolayerOperation(values, 'ml-record');
+    expect(rejected.message).toContain('还没铺满');
+    expect(rejected.values.mono.recorded).toBe(false);
+    expect(rejected.values.mono.filmRuns).toBe(0);
+  });
+
+  it('水量不足时撒粉会被拒绝，先加水再加粉', () => {
+    let { values, trayId } = setup();
+    values = pairWater(values, trayId);
+    values = run(values, 'ml-pour', { ml: 100 });
+    const rejected = applyMonolayerOperation(values, 'ml-sprinkle', { targetId: trayId });
+    expect(rejected.message).toContain('加水');
+    expect(rejected.values.mono.powderDoses).toBe(0);
+  });
+
+  it('废液缸装满后可以倒空回收，接着接下一组废液', () => {
+    let { values, trayId, wasteId } = setup();
+    values = pairWater(values, trayId);
+    values = run(values, 'ml-pour', { ml: 400 });
+    values = run(values, 'ml-pair', { source: trayId, target: wasteId });
+    values = run(values, 'ml-pour', { ml: 500 });
+    const waste = values.mono.objects.find((item) => item.id === wasteId);
+    expect(waste.contents.ml).toBeCloseTo(400);
+    values = run(values, 'ml-empty', { id: wasteId });
+    expect(values.mono.objects.find((item) => item.id === wasteId).contents.ml).toBe(0);
+    values = run(values, 'ml-add', { type: 'bottle', reagent: 'water' });
+    const nextWaterId = values.mono.selectedId;
+    values = run(values, 'ml-pair', { source: nextWaterId, target: trayId });
+    values = run(values, 'ml-pour', { ml: 400 });
+    values = run(values, 'ml-pair', { source: trayId, target: wasteId });
+    values = run(values, 'ml-pour', { ml: 500 });
+    expect(values.mono.objects.find((item) => item.id === wasteId).contents.ml).toBeCloseTo(400);
+  });
 });

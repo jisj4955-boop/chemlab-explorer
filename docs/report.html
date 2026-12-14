@@ -1,0 +1,196 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>ChemLab 项目报告 · 吴政贤</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Times New Roman", Times, KaiTi, "Kaiti SC", STKaiti, "楷体", serif;
+  font-size: 10.5pt; line-height: 1.72; color: #22302b; margin: 0; }
+.cover { text-align: center; padding-top: 52mm; page-break-after: always; }
+.cover h1 { font-size: 26pt; letter-spacing: 2px; margin: 0 0 7mm; }
+.cover p strong { display: block; font-size: 11.5pt; font-weight: normal; color: #4a6b60; letter-spacing: 1px; margin-bottom: 15mm; }
+.cover table { width: 118mm; }
+.cover th { background: #eef6f3; font-weight: normal; color: #4d6a60; width: 26mm; }
+.cover table, .cover th, .cover td { font-size: 9.5pt; }
+h2 { font-size: 14.5pt; margin: 8mm 0 3mm; padding-bottom: 1.5mm; border-bottom: 1.4px solid #2f8f7f; color: #1d3b33; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 5.5mm 0 2mm; color: #245f52; page-break-after: avoid; }
+h1 { font-size: 20pt; }
+p { margin: 0 0 2.4mm; text-align: justify; }
+ol, ul { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1.3mm; }
+code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: #f1f6f4; padding: 0 1px; }
+pre { background: #f5f9f7; border-left: 2px solid #7fb3a4; padding: 3mm 4mm; font-family: Consolas, monospace;
+  font-size: 9pt; line-height: 1.6; white-space: pre-wrap; margin: 0 0 3mm; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 0 auto 4mm; }
+th, td { border: 1px solid #cfdcd6; padding: 1.7mm 2.4mm; text-align: left; vertical-align: top; }
+th { background: #eef6f3; }
+figure { margin: 0 0 5mm; page-break-inside: avoid; }
+figure img { max-width: 100%; max-height: 198mm; width: auto; height: auto; margin: 0 auto; border: 1px solid #d8e3de; display: block; }
+figcaption { font-size: 9pt; color: #6b8279; margin-top: 1.5mm; text-align: center; }
+a { color: #1f6f5f; text-decoration: none; word-break: break-all; }
+.tick { color: #2f8f7f; }
+strong { color: #18322b; }
+</style></head><body>
+<section class="cover"><h1>ChemLab · 普通化学虚拟实验台</h1>
+<p><strong>计算概论（2026 秋）课程大作业 · 项目报告</strong></p>
+<table><thead><tr><th>项目</th><th>内容</th></tr></thead><tbody>
+<tr><td>姓名</td><td>吴政贤</td></tr>
+<tr><td>学号</td><td>2600091004</td></tr>
+<tr><td>院系</td><td>化学与分子工程学院</td></tr>
+<tr><td>项目名称</td><td>ChemLab · 普通化学虚拟实验台（chemlab-explorer）</td></tr>
+<tr><td>仓库地址</td><td><a href="https://github.com/jisj4955-boop/chemlab-explorer">https://github.com/jisj4955-boop/chemlab-explorer</a></td></tr>
+<tr><td>评阅版本</td><td>v0.1.0-beta.1（仓库最新提交）</td></tr>
+<tr><td>技术栈</td><td>原生 JavaScript（ES Module）+ Vite 构建 + three.js 场景 + Vitest 测试</td></tr>
+<tr><td>日期</td><td>2026 年 12 月</td></tr>
+</tbody></table></section>
+<h2>一、项目背景与目标</h2>
+<p>普通化学的难点不在记结论，而在"概念—模型—实验"三者对不上：课本给出公式，课上演示实验，但学生很少有机会自己调参数、自己读数、自己发现"我算的和实验不一致"。现有在线资源多为视频或题库，能看能刷，却不能动手，也无法记录"我做了什么、错在哪一步"。</p>
+<p>本项目面向<strong>正在学普通化学的本科生</strong>，做一个纯前端、可离线运行的学习平台，把学习闭环拆成四层：</p>
+<ol>
+<li><strong>知识学习</strong>：每节给出核心问题、三小节讲解、公式与可逐步展开的推导、例题与易错点。</li>
+<li><strong>模型探究</strong>：可调参数的模型（浓度、温度、pH、滴定体积等），学生先预测再运行，记录读数。</li>
+<li><strong>巩固练习</strong>：每节 20 题题库抽 6 题，答错给出归因，不只看对错。</li>
+<li><strong>章末综合实验</strong>：15 个分阶段实验，从操作到数据表再到报告判分。</li>
+</ol>
+<p>判断"做完了"的标准是可验证的：实验流程走通、数据表填对、报告判分通过；练习要求答对不少于 4 题，两者都满足这一节才标记完成。</p>
+<h2>二、功能与演示</h2>
+<p>平台共 15 章 / 31 个学习单元 / 15 个章末综合实验 / 28 项成就 / 92 题终测题库（随机组卷、限时 120 分钟）。</p>
+<figure><img src="screenshots/home-desktop.png" alt="首页：碳粒子六幕叙事与课程框架"><figcaption>首页：碳粒子六幕叙事与课程框架</figcaption></figure>
+<p>首页承担两件事：用一颗碳原子的六幕变形把"微观—成键—反应—溶液—沉淀—生命"串成一条线；下方是 15 章的进度框架，点进去就是对应单元。</p>
+<figure><img src="screenshots/learn-desktop.png" alt="知识学习页：核心问题、分段讲解、公式与按需展开的推导"><figcaption>知识学习页：核心问题、分段讲解、公式与按需展开的推导</figcaption></figure>
+<p>知识学习页的排版目标是"一屏一个意思"：正文限制在约 31 个汉字一行，长段落按句意切分（最长单段不超过 138 字），公式单独成块，推导默认只露第一步、点一次展开一步，避免一上手就被整页公式压住。</p>
+<figure><img src="screenshots/capstone-kinetics-desktop.png" alt="章末综合实验：碘钟反应的阶段任务与实时读数"><figcaption>章末综合实验：碘钟反应的阶段任务与实时读数</figcaption></figure>
+<p>章末实验按阶段解锁：前一步没做完，后一步是灰的。每个阶段都有明确的验收条件（读数在合理区间、试剂选对、膜铺满等），不满足就不允许记录，堵掉"编数据"的路径。</p>
+<figure><img src="screenshots/titration-workbench.png" alt="虚拟实验台：器材架、可拖拽台面与倾倒控制"><figcaption>虚拟实验台：器材架、可拖拽台面与倾倒控制</figcaption></figure>
+<p>实验台是本项目交互量最大的部分：器材从左侧架子拖到台面，可拖动位置、倾斜瓶身、把液体倒进另一件容器，也可以逐滴加入。倾倒用一条上粗下细的液柱连到落点，配合落点涟漪表示"液体确实流过去了"，而不是只改一个数字。</p>
+<figure><img src="screenshots/learn-mobile.png" alt="移动端：竖屏下的学习页"><figcaption>移动端：竖屏下的学习页</figcaption></figure>
+<p>移动端不是简单缩放：窄屏下侧栏收起、正文单列、实验台切为卡片式操作，公式允许换行且不再把字距拉散。</p>
+<h2>三、课程知识与核心设计</h2>
+<p>这一节对应评分里的"课程知识与理解"，说明用了什么数据结构与算法、为什么这样选、代价是什么。</p>
+<h3>1. 题库索引：对象哈希表 + 配额采样</h3>
+<p>31 个小节各 20 题（共 620 题），按小节 id 存在对象里，取题是平均 O(1) 的查表，避免每次渲染遍历全库。每次练习只抽 6 题，并按难度配额（1 基础 + 2 应用 + 3 进阶）抽取：实现用部分 Fisher–Yates，只洗前 k 个位置，时间 O(k)，空间 O(n) 的副本；抽完把题号固化进会话，页面重渲染不再重抽，保证"同一次打开内不换题"。</p>
+<h3>2. 选项乱序：一次排列，判分仍是 O(1)</h3>
+<p>只打乱题目不够——原题库 620 题里 73% 的正确答案是 A。会话创建时为每题生成一个下标排列，渲染按排列取选项，答案改写成"原答案在该排列中的位置"。这样"背 A"失效，而判分还是一次整数比较。</p>
+<h3>3. 三套状态机：把交互从 DOM 里剥出来</h3>
+<p>实验、练习、章末实验各有一个纯函数 reducer：<code>(state, action) → state</code>。非法动作（题号越界、没预测就运行、把滴管整管倒）返回原状态并给提示，不抛异常。好处是可测试性——444 项用例里大多数直接调 reducer，不需要浏览器；界面只负责把 action 发出去、把 state 画出来。</p>
+<h3>4. 学习诊断：带环检测的 DFS</h3>
+<p>前置知识图有 31 个节点。生成复习路径时做拓扑排序，并维护 <code>visiting</code> 集合做环检测：遇到回边就断开并标记。这样即使课程数据被改坏，也不会死循环。复杂度 O(V+E)。</p>
+<h3>5. 终测组卷：种子随机 + 题型配额</h3>
+<p>从 92 题里按题型配额抽 21 题，每卷 105 分、限时 120 分钟。组卷用带种子的伪随机数，同一个种子必然得到同一份卷，便于复盘"这一卷为什么这样出"，也让"重考一次难度是否一致"可以被检查。</p>
+<h3>6. 本地存档：先校验再落盘</h3>
+<p>所有存档读写都过一遍 <code>sanitize*</code>：校验类型、范围与 id 形状，丢弃非法条目而不是整份作废。手改 localStorage、旧版本缺字段、写盘被拒绝，都不会让应用崩在启动阶段；写盘前还会裁剪记录条数（保留最近 50 条）。</p>
+<h3>7. 单分子膜实验的数值链路</h3>
+<p>学生只拿到"滴数、量筒读数、水槽内径"，平台反推：</p>
+<pre>
+V(酸) = n(滴) × V(滴) × c / ρ
+d     = V(酸) / A          A = πr²
+Nₐ    = M / (ρ × S × d)    S ≈ 0.22 nm²
+</pre>
+<p>粉层过厚、铺满后再滴形成透镜状油滴、读数偏差，都会一路传进 Nₐ，作为误差来源保留在结果里，而不是悄悄修正。</p>
+<h3>8. 关键取舍</h3>
+<ul>
+<li><strong>纯前端 vs 后端</strong>：放弃账号与跨设备同步，换来零部署、零隐私风险、可离线；代价是换设备即丢进度。</li>
+<li><strong>分块 vs 路由懒加载</strong>：已按内容域拆成 8 个产物，浏览器可并行下载、跨版本命中缓存；但各块仍是静态 import，首屏总量没降。真正的首屏优化要改路由为动态 import，改动会碰到渲染的同步链路，列在"改进"里。</li>
+<li><strong>2D SVG 实验台 vs 3D</strong>：实验台用 SVG + 绝对定位，拖拽与命中判定简单、移动端可控；3D 只用在分子与晶体这类"必须看立体"的场景。</li>
+</ul>
+<h2>四、实现与工程</h2>
+<pre>
+chemlab-explorer/
+├─ index.html              入口与启动屏
+├─ src/
+│  ├─ main.js              路由、页面渲染与交互编排
+│  ├─ core/                计算与状态：models、numerics、三套状态机、存储
+│  ├─ data/                课程、题库、实验脚本、器材与分子数据
+│  ├─ scene/               three.js 场景：实验台、粒子场、碳循环
+│  └─ ui/                  可复用渲染组件与各类工作台
+├─ tests/                  Vitest 用例（node 环境，32 个文件 / 444 项）
+├─ docs/                   报告、架构、测试指南、协作记录与截图
+└─ vite.config.js          Vite + Vitest 配置，含 manualChunks 分块
+</pre>
+<p>环境要求 Node.js ≥ 20.19（推荐 22 LTS）。</p>
+<pre>
+npm install
+npm run dev        # 开发服务器，默认 http://localhost:5173
+npm test           # 444 项测试
+npm run build      # 产物输出到 dist/
+npm run preview    # 预览构建产物
+npm run verify     # 测试 + 构建
+</pre>
+<p><code>vite.config.js</code> 里 <code>base: './'</code>，<code>dist/</code> 可直接放到任意静态托管；仓库自带 GitHub Pages 工作流。</p>
+<p>构建产物（分块后）：vendor 532 KB、content-foundations 549 KB、content-lessons 488 KB、content-misc 336 KB、ui 92 KB、scene 53 KB、入口 139 KB、CSS 110 KB。分区依据是"内容域"，目的是让课程内容的更新不会让 vendor 缓存全部失效。</p>
+<p>试用模式：<code>?test=1</code> 使用独立的 localStorage 键，不污染正式进度；<code>?test=1&amp;fresh=1</code> 每次验收从第一章开始。</p>
+<h2>五、测试与结果</h2>
+<p>自动化测试 444 项，全部通过（<code>npm test</code>，32 个文件）。</p>
+<ul>
+<li>计算内核：摩尔质量、pH、平衡与数值求根、速率与活化能。</li>
+<li>章末实验：15 个实验的阶段推进、读数校验与报告判分。</li>
+<li>状态机：实验、练习、章末实验的合法与非法迁移（非法动作必须原状态返回）。</li>
+<li>内容约束：每个单元的易错点、模型说明、练习与教材出处齐备；长段落长度上限。</li>
+<li>渲染安全：XSS 与边界值（负数体积、超容量、空试剂）。</li>
+</ul>
+<p>人工验收用无头浏览器在 1440×980 与 390×844 两个视口做，重点看：正文行宽与断行、公式是否溢出、实验台在窄屏是否塌成 0 宽、器材刻度是否与容量一致、倾倒动画是否有可见液柱。</p>
+<p>代表性边界与异常（均已覆盖）：</p>
+<ul>
+<li>废液缸装满（1000 mL）后必须能倒空，否则实验进入死局；现已提供"倒空回收"操作。</li>
+<li>滴管未吸硬脂酸溶液就要铺膜，被拒绝；膜未铺满不允许记录。</li>
+<li>课后检验结果此前 100% 不落盘（字段名不一致），修好后补了选项记录。</li>
+<li>完成判定此前只要点"完成实验"即算学完，现改为"实验完成 + 本节练习答对 ≥ 4 题"。</li>
+</ul>
+<h2>六、局限与改进</h2>
+<p><strong>已知局限</strong></p>
+<ul>
+<li>进度只存本机 localStorage，换浏览器或换设备不同步；清缓存即清进度。</li>
+<li>模型是教学简化：理想气体、忽略活度系数、级数由实验数据给定，不追求科研级精度。</li>
+<li><code>src/main.js</code> 约 2.3k 行，仍承担路由与大部分页面编排，是当前最该拆的文件。</li>
+<li>分块后首屏仍需下载全部分块（约 2.2 MB / gzip 约 715 KB）。</li>
+<li>移动端实验台是固定视角的 2D 台面，触屏拖拽手感弱于鼠标，器材多时台面拥挤。</li>
+<li>题库源数据答案分布偏向 A，目前靠选项乱序抵消，源数据尚未再平衡。</li>
+<li>没有 i18n，也没有 PWA 离线缓存；断网后只能靠已打开的页面。</li>
+</ul>
+<p><strong>下一步</strong></p>
+<ul>
+<li>拆 <code>main.js</code>：按路由动态 <code>import()</code>，把终测与模块小测的题库改成异步加载，真正降低首屏。</li>
+<li>用 <code>src/core/graph.js</code> 的 BFS / 显式拓扑替换 <code>learning.js</code> 里的手写 DFS，减少重复实现。</li>
+<li>增加 Playwright 端到端测试，覆盖"完成实验 → 练习 → 成就"主链路。</li>
+<li>再平衡题库答案分布，减少对选项乱序的依赖。</li>
+</ul>
+<h2>七、来源与 AI 使用声明</h2>
+<p><strong>引用与来源</strong></p>
+<ul>
+<li>课程知识框架、章节顺序与公式表述参考本学期课程讲义与普通化学教材（Atkins《Physical Chemistry》、高等教育出版社《无机化学》）；平台内讲解文字按课程大纲重写，不直接复制教材原文。</li>
+<li>题库、实验脚本、界面与代码为本项目自行编写，未引入第三方题库。</li>
+<li>依赖：Vite、three.js、Vitest，均为 MIT 许可，随包构建，不引 CDN。</li>
+</ul>
+<p><strong>AI 使用声明</strong></p>
+<p>说明一点：本项目<strong>绝大部分代码由 Qoder 生成</strong>，我负责的是需求、课程框架、验收与否决；本轮测试与文档由豆包协助。下表与分工记录（<code>docs/AI-COLLABORATION.md</code>）如实反映了这一点。</p>
+<pre>
+使用工具：① Qoder（阿里 Qoder IDE 智能体）：本项目绝大部分代码由它生成；
+  ② Doubao（豆包）Agent：本轮的深度测试、缺陷修复、构建与文档整理
+参与环节：
+  Qoder —— SPA 架构与实现：31 个学习单元的知识内容与推导、15 个章末实验的流程与判分、
+    三套状态机、题库与选项乱序、成就与终测组卷、3D 粒子与分子场景、全部 CSS 与响应式；
+    按我的逐条反馈迭代（同一会话 149 条指令、9,449 条 agent 回复，2026-12-07 至 12-14）
+  Doubao —— 三轮深度测试（含无头浏览器双视口回归）、缺陷定位与修复、死代码清理与
+    构建分块、README / PDF / 测试文档
+本人完成的设计、修改与判断（全部产品决策由我提出并验收）：
+  课程骨架：四部分（微观 → 热力学 → 动力学 → 各类平衡）、每章一个综合实验、
+    四层闭环（知识学习 / 模型探究 / 巩固练习 / 章末实验）
+  与教材对齐：章节分法、知识点取舍、"知识点不删，只做简短笔记"
+  游戏化：章节成就 + 隐藏成就（只给提示不给答案）+ 集齐后解锁限时终测（120 分钟）
+  实验真实性：否决"长按几秒算完成"，要求器材从架上取出、润洗、自己读数与记录，倾倒要像真倒水
+  视觉与排版：深蓝黑底 + 碳暖金 / 氧柔红 / 氢乳白；粒子模型居中；英文 Times New Roman、
+    中文楷体；正文字号不小于 12–14pt 观感
+  验收与否决：逐轮试用后指出问题，决定返工范围
+验证方法及结果：npm test 444 项全部通过、npm run build 通过（8 个分块产物）；
+  无头浏览器 1440×980 与 390×844 回归排版、公式换行、实验台宽度、废液缸刻度与容量一致性；
+  手工走通"预测 → 运行 → 完成 → 6 题练习 → 完成标记落盘"链路
+代表性协作案例或记录位置：docs/AI-COLLABORATION.md
+引用与复用的外部资源：见上节
+</pre>
+<h2>八、提交前检查</h2>
+<ul>
+<li><span class="tick">✓</span> 主要流程可完整演示：首页 → 知识学习 → 模型探究 → 练习 → 章末实验 → 成就 → 终测。</li>
+<li><span class="tick">✓</span> 按 README 在新目录 <code>npm install &amp;&amp; npm run dev</code> 可运行；依赖、命令、试用参数齐全。</li>
+<li><span class="tick">✓</span> 覆盖正常、边界与异常：超容量、空试剂、非法动作、坏存档、窄屏布局。</li>
+<li><span class="tick">✓</span> 外部资源来源与 AI 使用情况已声明；仓库不含密钥。</li>
+<li><span class="tick">✓</span> PDF、原始 Markdown、仓库链接与版本信息齐全。</li>
+</ul>
+</body></html>

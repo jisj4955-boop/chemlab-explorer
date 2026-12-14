@@ -67,17 +67,44 @@ function cylinderGraphic(object, state) {
   </svg>`;
 }
 
+/** 按真实容量生成刻度：刻度数字永远等于这件仪器的容量，不会出现"1000 mL 的缸却标到 150"。 */
+function capacityTicks(capacity, { x = 24, top = 20, bottom = 116, tickLength = 10, labelX = 37, digits = 0 } = {}) {
+  const steps = 5;
+  const step = capacity / steps;
+  const span = bottom - top;
+  return Array.from({ length: steps }, (_, index) => {
+    const value = step * (index + 1);
+    const y = bottom - (span / steps) * (index + 1);
+    return `<path d="M${x} ${y}h${tickLength}" stroke="#65827d" stroke-width="1.3"/><text x="${labelX}" y="${y + 3}" font-size="8" fill="#617873">${value.toFixed(digits)}</text>`;
+  }).join('');
+}
+
 function beakerGraphic(object) {
   const ratio = Math.min(1, object.contents.ml / object.capacity);
   const liquidY = 118 - ratio * 86;
   const color = liquidColor(object.contents.reagent);
-  return `<svg viewBox="0 0 110 140" role="img" aria-label="烧杯，装有 ${format(object.contents.ml, 1)} 毫升液体">
+  return `<svg viewBox="0 0 110 140" role="img" aria-label="烧杯，容量 ${object.capacity} 毫升，装有 ${format(object.contents.ml, 1)} 毫升液体">
     <path d="M18 12h74M22 12v104a14 14 0 0 0 14 14h38a14 14 0 0 0 14-14V12M18 12 8 26" fill="rgba(255,255,255,.6)" stroke="#668e89" stroke-width="2.2" stroke-linecap="round"/>
     <circle class="pour-spout pour-spout-right" data-vbw="110" data-vbh="140" cx="90" cy="14" r="2" fill="transparent"/>
     <circle class="pour-spout pour-spout-left" data-vbw="110" data-vbh="140" cx="20" cy="14" r="2" fill="transparent"/>
     ${object.contents.ml > 0 ? `<path d="M24 ${liquidY}h62v${116 - liquidY}a12 12 0 0 1-12 12H36a12 12 0 0 1-12-12Z" fill="${color}" opacity=".8"/>` : ''}
-    ${Array.from({ length: 5 }, (_, index) => `<path d="M24 ${100 - index * 20}h10" stroke="#65827d" stroke-width="1.3"/><text x="37" y="${103 - index * 20}" font-size="8" fill="#617873">${(index + 1) * 30}</text>`).join('')}
+    ${capacityTicks(object.capacity)}
     <text x="16" y="138" font-size="9.5" fill="#526d68">${format(object.contents.ml, 1)} mL</text>
+  </svg>`;
+}
+
+/** 废液缸是宽口矮缸，不能复用烧杯的画法：单独的器形 + 按真实容量（1000 mL）标刻度。 */
+function wasteGraphic(object) {
+  const ratio = Math.min(1, object.contents.ml / Math.max(1, object.capacity));
+  const liquidY = 124 - ratio * 74;
+  const color = object.contents.reagent ? liquidColor(object.contents.reagent) : '#b9c9ab';
+  return `<svg viewBox="0 0 150 150" role="img" aria-label="废液缸，容量 ${object.capacity} 毫升，已有 ${format(object.contents.ml, 0)} 毫升废液">
+    <path d="M16 30h118l-9 94a12 12 0 0 1-12 11H37a12 12 0 0 1-12-11Z" fill="rgba(226,236,231,.72)" stroke="#668e89" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M14 26h122a4 4 0 0 1 0 8H14a4 4 0 0 1 0-8Z" fill="#d7e4df" stroke="#668e89" stroke-width="2"/>
+    <path d="M22 34h106" stroke="#9fb8b2" stroke-width="1.4" stroke-dasharray="4 4"/>
+    ${object.contents.ml > 0 ? `<path d="M25 ${liquidY}h100l-6 ${138 - liquidY}H31Z" fill="${color}" opacity=".78"/>` : ''}
+    ${capacityTicks(object.capacity, { x: 30, top: 44, bottom: 122, tickLength: 11, labelX: 45 })}
+    <text x="75" y="146" text-anchor="middle" font-size="9.5" fill="#526d68">${format(object.contents.ml, 0)} / ${object.capacity} mL</text>
   </svg>`;
 }
 
@@ -114,7 +141,8 @@ function dropperGraphic(object) {
 function objectGraphic(object, state) {
   if (object.type === 'tray') return trayGraphic(object, state);
   if (object.type === 'cylinder') return cylinderGraphic(object, state);
-  if (object.type === 'beaker' || object.type === 'waste') return beakerGraphic(object);
+  if (object.type === 'waste') return wasteGraphic(object);
+  if (object.type === 'beaker') return beakerGraphic(object);
   if (object.type === 'bottle') return bottleGraphic(object);
   return dropperGraphic(object);
 }
@@ -183,7 +211,7 @@ function renderSelectedControls(state) {
   const controls = [];
   if (selected.type === 'tray') {
     const enough = selected.contents.ml >= TRAY_MIN_WATER_ML;
-    controls.push(`<p class="selected-tip">水量 ${Math.round(selected.contents.ml)} mL${enough ? '，够铺膜。' : `，还没到铺膜所需的约 ${TRAY_MIN_WATER_ML} mL。`}把滑石粉盒拖到水面薄撒；粉撒多了会挡住铺展。${state.totalDrops ? `已滴 ${state.totalDrops} 滴，覆盖 ${filmVisible(state) ? `${(state.coverage * 100).toFixed(0)}%` : '未知（没撒粉）'}。` : ''}</p><div class="mono-reading"><span>直尺沿内径：0 到 20.0 cm</span><label>你读到的内径 / cm<input data-mono-reading="diameter" type="number" min="10" max="30" step="0.1" value="${state.diameterCm ?? ''}" /></label><button data-object-id="${selected.id}" data-titration-command="ml-measure-diameter" data-reading-field="diameter">记录内径读数</button></div><div class="selected-action-grid"><button data-object-id="${selected.id}" data-titration-command="ml-record" ${state.recorded ? 'disabled' : ''}>${state.recorded ? '本槽已记录' : '记录铺膜数据'}</button></div><p class="selected-tip">平行组不用一键清空：点水槽，再点废液缸配对，按住倾倒直到水槽倒空，再重新加水、撒粉。</p>`);
+    controls.push(`<p class="selected-tip">水量 ${Math.round(selected.contents.ml)} mL${enough ? '，够铺膜。' : `，还没到铺膜所需的约 ${TRAY_MIN_WATER_ML} mL。`}把滑石粉盒拖到水面薄撒；粉撒多了会挡住铺展。${state.totalDrops ? `已滴 ${state.totalDrops} 滴，覆盖 ${filmVisible(state) ? `${(state.coverage * 100).toFixed(0)}%` : '未知（没撒粉）'}。` : ''}</p><div class="mono-reading"><span>直尺沿内径：0 到 20.0 cm</span><label>你读到的内径 / cm<input data-mono-reading="diameter" type="number" min="10" max="30" step="0.1" value="${state.diameterCm ?? ''}" /></label><button data-object-id="${selected.id}" data-titration-command="ml-measure-diameter" data-reading-field="diameter">记录内径读数</button></div><div class="selected-action-grid"><button data-object-id="${selected.id}" data-titration-command="ml-record" ${state.recorded ? 'disabled' : ''}>${state.recorded ? '本槽已记录' : '记录铺膜数据'}</button></div><p class="selected-tip">平行组不用一键清空：点水槽，再点废液缸配对，按住倾倒直到水槽倒空，再重新加水、撒粉。膜铺满（覆盖 100%）才能记录；记录过的这一槽要先倒空才能接新一组。</p>`);
   } else if (selected.type === 'cylinder') {
     controls.push(`<p class="selected-tip">量筒接滴管滴下的溶液做校准：累计 ${state.calibDrops} 滴。${state.calibrated ? `你已记录 ${state.calibrationVolume?.toFixed(2)} mL，每滴 ${(state.dropVolume * 1000).toFixed(1)} μL。` : '滴到约 1 mL 后，平视弯月面自己读体积。'}</p><div class="mono-reading"><label>你读到的总体积 / mL<input data-mono-reading="calibration" type="number" min="0.1" max="10" step="0.01" value="${state.calibrationVolume ?? ''}" /></label><button data-object-id="${selected.id}" data-titration-command="ml-calibrate" data-reading-field="calibration">记录体积并计算每滴体积</button></div>`);
   } else if (selected.type === 'beaker') {
@@ -191,9 +219,10 @@ function renderSelectedControls(state) {
   } else if (selected.type === 'bottle') {
     controls.push(`<p class="selected-tip">整瓶${text(definition.name)}：剩 ${selected.contents.ml.toFixed(0)} / ${selected.capacity} mL。点它再点烧杯或滴管完成配对，按住倾倒——瓶里的液体会真的变少，倒空就倒不出来了。</p>`);
   } else if (selected.type === 'waste') {
-    controls.push(`<p class="selected-tip">废液缸当前 ${selected.contents.ml.toFixed(1)} / ${selected.capacity} mL。把旧水槽中的水亲手倒进来，才能开始下一次平行铺膜。</p>`);
+    const liquid = selected.contents.ml;
+    controls.push(`<p class="selected-tip">废液缸当前 ${liquid.toFixed(1)} / ${selected.capacity} mL。两槽实验废水约 800 mL，装满前请先倒空回收，别把废液倒在地上了。把旧水槽里的水亲手倒进来，才能开始下一次平行铺膜。</p><div class="selected-action-grid"><button data-object-id="${selected.id}" data-titration-command="ml-empty" ${liquid < 0.01 ? 'disabled' : ''}>${liquid < 0.01 ? '废液缸是空的' : '倒空废液缸（回收）'}</button></div>`);
   } else {
-    controls.push(`<p class="selected-tip">滴管当前 ${selected.contents.ml.toFixed(2)} / ${selected.capacity} mL。先和硬脂酸溶液瓶（或盛着溶液的烧杯）配对按住吸液；再分别配对到量筒（校准滴体积）和水槽（铺膜）。滴加只能走"逐滴滴加"，不能整管倒。</p>`);
+    controls.push(`<p class="selected-tip">滴管当前 ${selected.contents.ml.toFixed(2)} / ${selected.capacity} mL${selected.contents.reagent ? `（${MONOLAYER_REAGENTS[selected.contents.reagent]?.short ?? '液体'}）` : ''}。先和硬脂酸溶液瓶（或盛着溶液的烧杯）配对按住吸液；再分别配对到量筒（校准滴体积）和水槽（铺膜）。滴加只能走"逐滴滴加"，不能整管倒，装水也滴不出膜。</p>`);
   }
   controls.push(`<button class="return-instrument" data-object-id="${selected.id}" data-titration-command="ml-remove">${icon('reset', 14)}收回这件仪器</button>`);
   return `<div class="selected-heading"><span>当前选中</span><strong>${text(definition.name)}</strong></div>${controls.join('')}`;
@@ -210,7 +239,7 @@ export function renderMonolayerWorkbench(mono) {
         <section><h3>仪器架</h3><p>拖到台面，或轻点添加</p><div class="shelf-tools">${Object.entries(MONOLAYER_INSTRUMENTS).map(([type, definition]) => `<button data-titration-tool="${type}"><span>${instrumentIcon(type)}</span><strong>${text(definition.short)}</strong><small>${text(definition.name)}</small></button>`).join('')}</div></section>
         <section><h3>试剂架</h3><p>整瓶搬上台面再用</p><div class="shelf-reagents">${Object.entries(MONOLAYER_REAGENTS).map(([id, reagent]) => `<button data-titration-reagent="${id}">${reagentIcon(id)}<span><strong>${text(reagent.short)}</strong><small>${id === 'stearic' ? '整瓶搬上台，配到滴管吸液' : id === 'water' ? '整瓶搬上台，倒进水槽' : '点选水槽后撒粉'}</small></span></button>`).join('')}</div></section>
       </aside>
-      <div class="titration-bench" data-titration-dropzone>
+      <div class="titration-bench mono-bench" data-titration-dropzone>
         <div class="bench-wall"><span>CHEMLAB · MONOLAYER BENCH</span><i></i></div>
         ${renderMonoBenchObjects(state)}
         <div class="bench-surface"></div>

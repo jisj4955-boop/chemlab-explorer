@@ -83,9 +83,34 @@ function bond(ctx, a, b, color = COLORS.ion, alpha = 0.35, width = 1.2) {
 function text(ctx, value, x, y, size = 16, color = COLORS.text, align = 'left', alpha = 1) {
   ctx.save();
   ctx.globalAlpha *= alpha;
-  ctx.font = `${Math.max(16, size)}px KaiTi, "Kaiti SC", STKaiti, "楷体", serif`;
+  ctx.font = `${Math.max(16, size)}px "Times New Roman", Times, KaiTi, "Kaiti SC", STKaiti, "楷体", serif`;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(value, x, y);
+  ctx.restore();
+}
+
+/** 按字形实际墨迹包围盒居中，避免不同字体的 side bearing 让字偏到一边。 */
+function centeredText(ctx, value, cx, cy, size = 16, color = COLORS.text, alpha = 1, halo = null) {
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.font = `${Math.max(16, size)}px "Times New Roman", Times, KaiTi, "Kaiti SC", STKaiti, "楷体", serif`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  const metrics = ctx.measureText(value);
+  const left = metrics.actualBoundingBoxLeft ?? 0;
+  const right = metrics.actualBoundingBoxRight ?? metrics.width;
+  const ascent = metrics.actualBoundingBoxAscent ?? size * 0.34;
+  const descent = metrics.actualBoundingBoxDescent ?? 0;
+  const x = cx - (left + right) / 2 + left;
+  const y = cy + (ascent - descent) / 2;
+  if (halo) {
+    ctx.lineWidth = size * 0.12;
+    ctx.strokeStyle = halo;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(value, x, y);
+  }
   ctx.fillStyle = color;
   ctx.fillText(value, x, y);
   ctx.restore();
@@ -214,12 +239,13 @@ export class CarbonJourneyField {
     const y = mobile ? 22 : 34;
     const align = 'left';
     const lineWidth = mobile ? this.width - 44 : this.width * 0.43;
-    const drawOne = (sceneIndex, alpha, offset) => {
+    const drawOne = (sceneIndex, alpha, offset, captionAlpha = 1) => {
       if (alpha <= 0.001) return;
       const scene = SCENES[sceneIndex];
       text(ctx, scene.title, x, y + 18 + offset, 23, COLORS.text, align, alpha);
+      if (captionAlpha <= 0.001) return;
       ctx.save();
-      ctx.font = '16px KaiTi, "Kaiti SC", STKaiti, "楷体", serif';
+      ctx.font = '16px "Times New Roman", Times, KaiTi, "Kaiti SC", STKaiti, "楷体", serif';
       const lines = [];
       let line = '';
       for (const character of scene.caption) {
@@ -232,11 +258,13 @@ export class CarbonJourneyField {
       if (line) lines.push(line);
       ctx.restore();
       lines.slice(0, 2).forEach((captionLine, lineIndex) => {
-        text(ctx, captionLine, x, y + 51 + lineIndex * 21 + offset, 16, COLORS.muted, align, alpha * 0.96);
+        text(ctx, captionLine, x, y + 51 + lineIndex * 21 + offset, 16, COLORS.muted, align, captionAlpha * 0.96);
       });
     };
-    drawOne(index, 1 - blend, -7 * blend);
-    drawOne(next, blend, 7 * (1 - blend));
+    const captionIn = Math.min(1, Math.max(0, (blend - 0.42) / 0.16));
+    const captionOut = Math.min(1, Math.max(0, (0.58 - blend) / 0.16));
+    drawOne(index, (1 - blend) ** 2.2, -12 * blend, captionOut);
+    drawOne(next, blend ** 2.2, 12 * (1 - blend), captionIn);
     const progressY = y + 96;
     const cycle = (this.time % (SCENES.length * this.sceneDuration)) / (SCENES.length * this.sceneDuration);
     ctx.save();
@@ -509,7 +537,7 @@ export class CarbonJourneyField {
     const pulse = 0.5 + 0.5 * Math.sin(this.time * 2.4);
     dot(ctx, 0, 0, 24 + pulse * 5, COLORS.carbon, 0.045, 24);
     sphere(ctx, 0, 0, 10.5 + pulse * 0.8, COLORS.carbon, 1);
-    text(ctx, 'C', -5, 1, 16, '#17202b', 'center', 0.88);
+    centeredText(ctx, 'C', 0, 0, 16, '#17202b', 0.92, 'rgba(255, 249, 235, .82)');
   }
 
   draw() {

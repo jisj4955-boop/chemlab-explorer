@@ -268,6 +268,11 @@ export function applyTitrationOperation(values, operationId, payload = {}) {
     const definition = TITRATION_INSTRUMENTS[type];
     if (!definition) return unchanged(values, '这件仪器不在本实验仪器架上。');
     if (type === 'bottle' && !TITRATION_REAGENTS[payload.reagent]) return unchanged(values, '试剂瓶缺少试剂名称。');
+    if (type === 'bottle'
+      ? state.objects.some((item) => item.type === 'bottle' && item.contents.reagent === payload.reagent)
+      : state.objects.some((item) => item.type === type)) {
+      return unchanged(values, `台面上已经有${definition.short}了，同一件器材只放一件。`);
+    }
     const objectId = `${type}-${state.nextId}`;
     state.nextId += 1;
     const added = makeObject(

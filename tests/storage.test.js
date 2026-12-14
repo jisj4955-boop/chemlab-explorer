@@ -72,7 +72,7 @@ describe('学习进度存储', () => {
 
   it('兼容没有 assessments 的旧版本记录', () => {
     store.set('chemlab-progress-v1', JSON.stringify({ completed: ['buffer'], records: [] }));
-    expect(loadProgress()).toEqual({ completed: new Set(['buffer']), records: [], assessments: {}, capstoneLabs: {}, quizScores: {}, achievements: { unlocked: {} }, exam: { best: null, attempts: [], session: null } });
+    expect(loadProgress()).toEqual({ completed: new Set(['buffer']), experiments: new Set(), records: [], assessments: {}, capstoneLabs: {}, quizScores: {}, achievements: { unlocked: {} }, exam: { best: null, attempts: [], session: null } });
   });
 
   it('损坏 JSON 和非法检验数据安全回退', () => {
@@ -104,7 +104,23 @@ describe('学习进度存储', () => {
       getItem: () => { throw new Error('blocked'); },
       setItem: () => { throw new Error('blocked'); },
     });
-    expect(loadProgress()).toEqual({ completed: new Set(), records: [], assessments: {}, capstoneLabs: {}, quizScores: {}, achievements: { unlocked: {} }, exam: { best: null, attempts: [], session: null } });
+    expect(loadProgress()).toEqual({ completed: new Set(), experiments: new Set(), records: [], assessments: {}, capstoneLabs: {}, quizScores: {}, achievements: { unlocked: {} }, exam: { best: null, attempts: [], session: null } });
     expect(saveProgress({ completed: new Set(), records: [], assessments: {}, capstoneLabs: {} })).toBe(false);
+  });
+
+  it('课后检验的选项记录与实验标记都能落盘并恢复', () => {
+    saveProgress({
+      completed: new Set(['buffer']),
+      experiments: new Set(['buffer']),
+      records: [],
+      assessments: { buffer: { correct: true, attempts: 2, picks: [0, 2, 3, 1, 0, 2], updatedAt: 'now' } },
+      capstoneLabs: {},
+      quizScores: {},
+      achievements: { unlocked: {} },
+      exam: { best: null, attempts: [], session: null },
+    });
+    const restored = loadProgress();
+    expect([...restored.experiments]).toEqual(['buffer']);
+    expect(restored.assessments.buffer).toMatchObject({ correct: true, attempts: 2, picks: [0, 2, 3, 1, 0, 2] });
   });
 });

@@ -117,7 +117,7 @@ function cubicPoint(points, t) {
 
 function label(ctx, text, x, y, color = '#b9d8df', size = 16, align = 'left') {
   ctx.save();
-  ctx.font = `${Math.max(16, size)}px KaiTi, "Kaiti SC", STKaiti, "楷体", serif`;
+  ctx.font = `${Math.max(16, size)}px "Times New Roman", Times, KaiTi, "Kaiti SC", STKaiti, "楷体", serif`;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = color;
@@ -129,7 +129,7 @@ function caption(ctx, text, width, color) {
   ctx.save();
   const transform = ctx.getTransform();
   ctx.setTransform(transform.a, 0, 0, transform.d, 0, 0);
-  ctx.font = '16px KaiTi, "Kaiti SC", STKaiti, "楷体", serif';
+  ctx.font = '16px "Times New Roman", Times, KaiTi, "Kaiti SC", STKaiti, "楷体", serif';
   const maxWidth = width - 50;
   const lines = [];
   let line = '';

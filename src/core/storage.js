@@ -13,14 +13,24 @@ export function resetTestProgress() {
   if (TEST_MODE) localStorage.removeItem(STORAGE_KEY);
 }
 
+/**
+ * 一次课后检验的结果。`picks` 记录每题选中的选项下标（0..3），用于错题回看；
+ * 早期存档只有 `selected` 一个数字，这里兼容读取。
+ */
+function isValidPicks(picks) {
+  return Array.isArray(picks)
+    && picks.length > 0
+    && picks.length <= 12
+    && picks.every((index) => Number.isInteger(index) && index >= 0 && index <= 7);
+}
+
 function sanitizeAssessments(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   return Object.fromEntries(Object.entries(value).filter(([id, attempt]) => (
     /^[\w-]+$/.test(id)
     && attempt
-    && Number.isInteger(attempt.selected)
-    && attempt.selected >= 0
-    && attempt.selected <= 2
+    && (isValidPicks(attempt.picks)
+      || (Number.isInteger(attempt.selected) && attempt.selected >= 0 && attempt.selected <= 7))
     && typeof attempt.correct === 'boolean'
     && Number.isInteger(attempt.attempts)
     && attempt.attempts > 0
@@ -91,6 +101,7 @@ export function loadProgress() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
     return {
       completed: new Set(Array.isArray(saved.completed) ? saved.completed : []),
+      experiments: new Set(Array.isArray(saved.experiments) ? saved.experiments : []),
       records: Array.isArray(saved.records) ? saved.records.slice(-50) : [],
       assessments: sanitizeAssessments(saved.assessments),
       capstoneLabs: sanitizeCapstoneLabs(saved.capstoneLabs),
@@ -99,7 +110,7 @@ export function loadProgress() {
       exam: sanitizeExam(saved.exam),
     };
   } catch {
-    return { completed: new Set(), records: [], assessments: {}, capstoneLabs: {}, quizScores: {}, achievements: { unlocked: {} }, exam: { best: null, attempts: [], session: null } };
+    return { completed: new Set(), experiments: new Set(), records: [], assessments: {}, capstoneLabs: {}, quizScores: {}, achievements: { unlocked: {} }, exam: { best: null, attempts: [], session: null } };
   }
 }
 
@@ -109,6 +120,7 @@ export function saveProgress(progress) {
       STORAGE_KEY,
       JSON.stringify({
         completed: [...progress.completed],
+        experiments: [...(progress.experiments ?? [])],
         records: progress.records.slice(-50),
         assessments: sanitizeAssessments(progress.assessments),
         capstoneLabs: sanitizeCapstoneLabs(progress.capstoneLabs),

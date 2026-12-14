@@ -61,7 +61,11 @@
   font: 16px/1.5 var(--font-kaiti);
 }
 .knowledge-section h2 { margin-bottom: 20px; font-size: 23px; line-height: 1.5; letter-spacing: -.01em; }
-.knowledge-section p { color: #303b37; font-size: 18px; line-height: 1.95; margin-top: 16px; text-align: left; }
+.knowledge-section p { color: #303b37; font-size: 18px; line-height: 1.95; margin-top: 16px; text-align: left; max-width: 31em; }
+.knowledge-section p + p { margin-top: 14px; }
+/* 阅读舒适度：一行别排太满（中文 31em ≈ 31 个字），太长的行会让人"看着累" */
+.knowledge-section li, .example-problem, .example-answer p, .worked-example li, .pitfalls-section p, .lens-card p, .article-note p { max-width: 31em; }
+.knowledge-card-body p, .derivation-step p, .derivation-block p { max-width: 31em; }
 .textbook-basis {
   margin: 0 0 22px;
   padding: 18px 22px;
@@ -89,9 +93,12 @@
   font-family: var(--font-kaiti);
   font-size: 18px;
   line-height: 1.8;
-  text-align: center;
-  overflow-wrap: normal;
-  overflow-x: auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+@media (min-width: 900px) {
+  .article-formula { text-align: center; overflow-wrap: normal; }
 }
 .article-formula:hover, .article-formula:focus { overflow: auto; }
 .article-note { margin-top: 18px; padding: 14px 18px; border-left: 3px solid #a5b8b0; border-radius: 0; background: #f7f8f7; }
@@ -250,7 +257,7 @@
 .knowledge-card[open] > summary > svg { transform: rotate(90deg); }
 .knowledge-card[open] > summary { border-bottom: 1px dashed var(--line-strong); }
 .knowledge-card-body { padding: 20px 24px 26px; display: grid; gap: 4px; }
-.knowledge-card-body > p { color: #303b37; font-size: 18px; line-height: 1.95; text-align: justify; margin-top: 12px; }
+.knowledge-card-body > p { color: #303b37; font-size: 18px; line-height: 1.95; text-align: left; text-wrap: pretty; margin-top: 12px; }
 .knowledge-card-body .article-formula { margin-top: 18px; }
 .knowledge-card-body .example-problem { margin: 4px 0 14px; color: var(--ink); font-size: 18px; line-height: 1.9; }
 .example-card > summary .knowledge-number { background: var(--coral-soft); color: var(--coral); font-size: 18px; }
@@ -282,7 +289,7 @@
 .quiz-question-head { display: flex; align-items: center; gap: 10px; }
 .quiz-question-head span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--mint-soft); color: var(--mint); font-weight: 700; font-size: 18px; }
 .quiz-question-head strong { color: var(--muted); font-size: 18px; letter-spacing: .08em; }
-.quiz-stem { color: var(--ink); font-size: 18px; line-height: 1.9; text-align: justify; }
+.quiz-stem { color: var(--ink); font-size: 18px; line-height: 1.9; text-align: left; text-wrap: pretty; }
 .quiz-options { display: grid; gap: 8px; }
 .quiz-options button {
   display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 12px 14px;
@@ -304,7 +311,7 @@
 .quiz-feedback.is-correct { background: var(--mint-soft); border-color: #bfe3da; }
 .quiz-feedback strong { color: var(--coral); font-size: 16px; }
 .quiz-feedback.is-correct strong { color: var(--mint); }
-.quiz-feedback p { color: var(--text); font-size: 18px; line-height: 1.9; text-align: justify; }
+.quiz-feedback p { color: var(--text); font-size: 18px; line-height: 1.9; text-align: left; text-wrap: pretty; }
 .quiz-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 6px; }
 .quiz-score { display: flex; align-items: baseline; gap: 8px; padding: 10px 18px; border-radius: 14px; background: var(--ink); color: #fff; }
 .quiz-score strong { font-size: 20px; }

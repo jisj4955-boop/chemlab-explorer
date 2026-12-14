@@ -3,7 +3,7 @@ import './capstone.css';
 import './titration.css';
 import './reading.css';
 import './achievements.css';
-import { ACHIEVEMENTS, allChapterAchievementsUnlocked, evaluateAchievements } from './core/achievements.js';
+import { ACHIEVEMENTS, allChapterAchievementsUnlocked, chapterAchievementIds, evaluateAchievements } from './core/achievements.js';
 import { EXAM_SECONDS, buildPaper, createExamSession, examRemainingSeconds, submitExamSession } from './core/finalExam.js';
 import { FINAL_EXAM_BANK } from './data/final-exam-bank.js';
 import {
@@ -254,12 +254,18 @@ function positionPourSource(sourceEl, targetEl) {
     spoutX = ox + (px - ox) * Math.cos(theta) - (py - oy) * Math.sin(theta);
     spoutY = oy + (px - ox) * Math.sin(theta) + (py - oy) * Math.cos(theta);
   }
+  // 瓶口要抬到目标口上方一段距离，液柱才有可见的落差；贴着杯口会变成一小截"贴片"。
+  const clearance = Math.max(34, Math.min(64, h * 0.34));
   const dx = targetCenter - (sourceEl.offsetLeft - w * 0.1 + spoutX);
-  const dy = rim - 26 - (sourceEl.offsetTop + spoutY);
+  const dy = rim - clearance - (sourceEl.offsetTop + spoutY);
   sourceEl.style.transform = `translate(-10%, 0) translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
-  return { x: targetCenter, y: rim - 26 };
+  return { x: targetCenter, y: rim - clearance };
 }
 
+/**
+ * 倾倒水流的画法：从壶嘴沿倾倒方向出来、被重力拉成弧线落进目标口，而不是一条直线。
+ * 用一次贝塞尔采样出中轴线，再按"上粗下细"给左右两侧留宽度，得到有锥度的液柱。
+ */
 function drawPourStream(zone, sourceEl, targetEl, spoutPoint, color) {
   const zoneRect = zone.getBoundingClientRect();
   const t = targetEl.getBoundingClientRect();
@@ -267,16 +273,38 @@ function drawPourStream(zone, sourceEl, targetEl, spoutPoint, color) {
   const x1 = spoutPoint?.x ?? (s ? s.left + s.width / 2 - zoneRect.left : t.left + t.width / 2 - zoneRect.left);
   const y1 = spoutPoint?.y ?? (s ? s.top + s.height * 0.34 - zoneRect.top : t.top - zoneRect.top - 30);
   const x2 = t.left + t.width / 2 - zoneRect.left;
-  const y2 = t.top + t.height * 0.22 - zoneRect.top;
-  const length = Math.max(24, Math.hypot(x2 - x1, y2 - y1));
-  const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
-  let stream = zone.querySelector('.pour-stream');
+  const y2 = Math.max(y1 + 16, t.top + t.height * 0.22 - zoneRect.top);
+  const span = Math.max(18, y2 - y1);
+  const c1x = x1 + (x2 - x1) * 0.28 + Math.sign(x2 - x1 || 1) * Math.min(14, span * 0.12);
+  const c1y = y1 + span * 0.3;
+  const c2x = x2 - (x2 - x1) * 0.1;
+  const c2y = y2 - span * 0.34;
+  const nodes = Array.from({ length: 15 }, (_, index) => {
+    const u = index / 14;
+    const mu = 1 - u;
+    const x = mu ** 3 * x1 + 3 * mu * mu * u * c1x + 3 * mu * u * u * c2x + u ** 3 * x2;
+    const y = mu ** 3 * y1 + 3 * mu * mu * u * c1y + 3 * mu * u * u * c2y + u ** 3 * y2;
+    return { x, y, w: 9.2 - 4.4 * u };
+  });
+  const left = nodes.map((p) => `${(p.x - p.w / 2).toFixed(1)} ${p.y.toFixed(1)}`);
+  const right = [...nodes].reverse().map((p) => `${(p.x + p.w / 2).toFixed(1)} ${p.y.toFixed(1)}`);
+  let stream = zone.querySelector('svg.pour-stream');
   if (!stream) {
-    stream = document.createElement('div');
-    stream.className = 'pour-stream';
+    stream = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    stream.setAttribute('class', 'pour-stream');
     zone.appendChild(stream);
   }
-  stream.style.cssText = `left:${x1}px;top:${y1}px;width:${length}px;transform:rotate(${angle}deg);--stream-color:${color};`;
+  stream.setAttribute('width', Math.ceil(zoneRect.width));
+  stream.setAttribute('height', Math.ceil(zoneRect.height));
+  stream.setAttribute('viewBox', `0 0 ${Math.ceil(zoneRect.width)} ${Math.ceil(zoneRect.height)}`);
+  stream.innerHTML = `
+    <defs><linearGradient id="pour-stream-sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity=".05"/>
+    </linearGradient></defs>
+    <path d="M${left.join('L')}L${right.join('L')}Z" fill="${color}" opacity=".82"/>
+    <path d="M${left.join('L')}L${right.join('L')}Z" fill="url(#pour-stream-sheen)"/>
+    <ellipse cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" rx="11" ry="3.2" fill="${color}" opacity=".45"/>
+    <ellipse cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" rx="5" ry="1.6" fill="#ffffff" opacity=".5"/>`;
 }
 
 function applyLabPourVisuals() {
@@ -661,7 +689,7 @@ function renderExperimentView(lesson) {
           <div class="stage-top"><span class="stage-badge"><i></i><span id="stage-run-state">${state.runCount ? `第 ${state.runCount} 次运行结果` : '初始状态 · 尚未运行'}${dirty ? ' · 有待运行设置' : ''}</span></span><span class="stage-model-name">${lesson.model.toUpperCase()} / ${chartMode ? '2D PLOT' : '3D STRUCTURE'}</span></div>
           ${chartMode ? `<div id="chart-container" class="primary-chart">${renderChart(result.curve)}</div>` : `<div id="lab-canvas" class="lesson-canvas"></div><div class="stage-reading"><span id="stage-primary-label">${escapeHTML(result.metrics[0].label)}</span><strong id="stage-primary">${escapeHTML(result.metrics[0].value)}</strong></div>`}
           <div class="stage-equation" id="stage-equation">${escapeHTML(result.equation)}</div>
-          ${chartMode ? '' : `<div class="stage-help">拖拽旋转 · 滚轮缩放</div><div class="stage-toolbar"><button class="icon-button" data-action="play" aria-label="${state.playing ? '暂停动画' : '播放动画'}">${icon(state.playing ? 'pause' : 'play', 18)}</button><button class="icon-button" data-action="reset-camera" aria-label="复位观察视角">${icon('reset', 17)}</button><span></span><span class="toolbar-label">三维结构为可旋转示意模型</span></div>`}
+          ${chartMode ? '' : `<div class="stage-help">${window.matchMedia?.('(hover: none)').matches ? '单指拖拽旋转 · 双指缩放' : '拖拽旋转 · 滚轮缩放'}</div><div class="stage-toolbar"><button class="icon-button" data-action="play" aria-label="${state.playing ? '暂停动画' : '播放动画'}">${icon(state.playing ? 'pause' : 'play', 18)}</button><button class="icon-button" data-action="reset-camera" aria-label="复位观察视角">${icon('reset', 17)}</button><span></span><span class="toolbar-label">三维结构为可旋转示意模型</span></div>`}
         </section>
         ${renderObservationLog(state, lesson)}
       </div>
@@ -691,11 +719,16 @@ function practiceCategory(question) {
   return '应用与迁移';
 }
 
-/** 6 题全部作答后记一次检验结果，供首页诊断使用。 */
+/**
+ * 6 题全部作答后记一次检验结果，供首页诊断使用。
+ * 只有「实验做过 + 本次检验答对 4 题以上」两项都满足，才把这节课记为已完成。
+ * 返回本次是否刚刚达标，供调用方决定提示文案。
+ */
 function recordAssessment(lesson) {
   const questions = getLessonPracticeQuestions(lesson);
   const answers = questions.map((question) => practiceAnswer(lesson, question));
-  if (answers.some((answer) => !answer)) return;
+  if (answers.some((answer) => !answer)) return { justCompleted: false, correct: false };
+  const answered = getPracticeState(lesson).answers;
   const correctCount = answers.filter((answer) => answer.correct).length;
   const previous = progress.assessments[lesson.id];
   const attempts = (previous?.attempts ?? 0) + 1;
@@ -703,10 +736,19 @@ function recordAssessment(lesson) {
   progress.assessments[lesson.id] = {
     correct,
     attempts,
+    picks: questions.map((question) => answered[question.id]?.selected ?? -1)
+      .filter((index) => Number.isInteger(index) && index >= 0),
     firstTryCorrect: previous?.firstTryCorrect ?? (attempts === 1 && correct),
     updatedAt: new Date().toISOString(),
   };
+  let justCompleted = false;
+  const labDone = progress.experiments.has(lesson.id);
+  if (correct && !progress.completed.has(lesson.id) && labDone) {
+    progress.completed.add(lesson.id);
+    justCompleted = true;
+  }
   saveProgress(progress);
+  return { justCompleted, correct, labDone };
 }
 
 function renderPracticeView(lesson) {
@@ -926,11 +968,12 @@ function renderExamPage() {
   const active = progress.exam.session;
   if (!active) {
     const unlockedChapters = ACHIEVEMENTS.filter((item) => item.category === 'chapter' && progress.achievements.unlocked[item.id]).length;
+    const chapterTotal = chapterAchievementIds().length;
     const gateOpen = allChapterAchievementsUnlocked(progress);
     return `<div class="quiz-view exam-intro"><header class="quiz-header"><span class="eyebrow">FINAL EXAM</span><h1>终极考题</h1>
-      <p>集齐十四章的章节成就后开放。两小时限时，交卷或超时自动判分；每次开卷从题库随机抽题，题型与难度照课堂测验真卷：选择（含多选）、填空、计算大题。错题为逐题解析。</p>
+      <p>集齐全部章节成就后开放。两小时限时，交卷或超时自动判分；每次开卷从题库随机抽题，题型与难度照课堂测验真卷：选择（含多选）、填空、计算大题。错题为逐题解析。</p>
       <div class="quiz-meta"><span>题库 ${FINAL_EXAM_BANK.length} 题轮换</span><span>限时 120 分钟</span><span>历史最佳 ${progress.exam.best ?? '—'} 分</span></div></header>
-      ${gateOpen ? `<div class="exam-gate is-open">${icon('check', 20)}<div><strong>入场资格已具备</strong><p>十四章章节成就全部点亮。开卷后计时立即开始，中途关页面计时不暂停。</p></div><button class="primary-button" data-action="exam-start">开卷${icon('arrow', 16)}</button></div>` : `<div class="exam-gate">${icon('notebook', 20)}<div><strong>还差 ${14 - unlockedChapters} 个章节成就</strong><p>每章读完全部课程并通过本章小测，点亮该章成就；十四枚集齐后这里会开出考卷。</p></div><button class="secondary-button" data-route="/achievements">查看成就墙</button></div>`}
+      ${gateOpen ? `<div class="exam-gate is-open">${icon('check', 20)}<div><strong>入场资格已具备</strong><p>${chapterTotal} 枚章节成就全部点亮。开卷后计时立即开始，中途关页面计时不暂停。</p></div><button class="primary-button" data-action="exam-start">开卷${icon('arrow', 16)}</button></div>` : `<div class="exam-gate">${icon('notebook', 20)}<div><strong>还差 ${chapterTotal - unlockedChapters} 个章节成就</strong><p>每章读完全部课程并通过本章小测，点亮该章成就；${chapterTotal} 枚集齐后这里会开出考卷。</p></div><button class="secondary-button" data-route="/achievements">查看成就墙</button></div>`}
       ${progress.exam.attempts.length ? `<section class="exam-history"><div class="card-title"><span>历次成绩</span><span>最佳 ${progress.exam.best} 分</span></div><ol>${[...progress.exam.attempts].reverse().slice(0, 8).map((attempt) => `<li><strong>${attempt.score}</strong><time>${new Date(attempt.at).toLocaleString('zh-CN')}</time></li>`).join('')}</ol></section>` : ''}
     </div>`;
   }
@@ -974,7 +1017,7 @@ function renderExamQuestionCard(question, session, index) {
 function renderAchievementsPage() {
   const unlocked = progress.achievements.unlocked;
   const groups = [
-    ['chapter', '章节成就', '每章课程读完并通过本章小测，点亮一枚。十四枚集齐开放终极考题。'],
+    ['chapter', '章节成就', `每章课程读完并通过本章小测，点亮一枚。${chapterAchievementIds().length} 枚集齐开放终极考题。`],
     ['quirk', '隐藏成就', '触发之前不会告诉你是什么——做实验时留意那些意想不到的时刻。'],
     ['exam', '终极考题成就', '按终极考题的总分解锁。'],
   ];
@@ -1912,12 +1955,8 @@ root.addEventListener('click', (event) => {
     const context = getBenchContext();
     if (!context) return;
     const isMono = context.bench.kind === 'monolayer';
-    const benchState = context.state.values[context.bench.key];
-    const count = benchState?.objects.length ?? 0;
     runTitrationOperation(isMono ? 'ml-add' : 'wb-add', {
       type: button.dataset.titrationTool,
-      x: 16 + (count % 4) * 21,
-      y: 3 + Math.floor(count / 4) * 4,
     });
     return;
   }
@@ -1989,10 +2028,12 @@ root.addEventListener('click', (event) => {
     const choice = Number(button.dataset.practiceChoice);
     const state = getPracticeState(currentLesson);
     practiceStates.set(currentLesson.id, practiceReducer(state, { type: 'ANSWER', questionId: question.id, choice }, questions));
-    recordAssessment(currentLesson);
+    const result = recordAssessment(currentLesson);
     renderApp();
     const correct = practiceAnswer(currentLesson, question)?.correct;
-    showToast(correct ? '回答正确，解析已展开。' : '已给出针对性解析和加强建议。');
+    if (result.justCompleted) showToast('检验达标（≥4 题），本课已完成。');
+    else if (result.correct && !result.labDone) showToast('检验已达标；做完本课的实验后，这一课才会记为完成。');
+    else showToast(correct ? '回答正确，解析已展开。' : '已给出针对性解析和加强建议。');
     return;
   }
   if (button.dataset.examChoice !== undefined && progress.exam.session && !progress.exam.session.submittedAt) {
@@ -2191,9 +2232,10 @@ root.addEventListener('click', (event) => {
     case 'complete': {
       const state = getExperimentState(currentLesson);
       experimentStates.set(currentLesson.id, experimentReducer(state, { type: 'COMPLETE' }, currentLesson));
-      progress.completed.add(currentLesson.id);
+      progress.experiments.add(currentLesson.id);
       saveProgress(progress);
       go(lessonRoute(currentLesson.id, 'practice'));
+      showToast('实验已完成。做完本节 6 道练习并答对 4 题，这一课才算学完。');
       break;
     }
     case 'exam-start': {
@@ -2300,6 +2342,13 @@ window.addEventListener('keydown', (event) => {
     openSearch();
   }
   if (event.key === 'Escape') closeModal();
+  const focused = document.activeElement;
+  if (focused && focused.getAttribute?.('role') === 'button' && !['BUTTON', 'INPUT'].includes(focused.tagName)
+    && (event.key === 'Enter' || event.code === 'Space')) {
+    event.preventDefault();
+    focused.click();
+    return;
+  }
   if (event.code === 'Space' && currentLesson && currentView === 'experiment' && labScene && !document.querySelector('.modal') && !['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) {
     event.preventDefault();
     const state = getExperimentState(currentLesson);

@@ -227,7 +227,7 @@
 .stage-complete-box button { width: 100%; justify-content: center; }
 .capstone-data-card, .capstone-log { padding: 20px; }
 .capstone-data-card .card-title > span:last-child, .capstone-log .card-title > span:last-child { color: #91a09b; font-size: 16px; font-weight: 400; }
-.capstone-table-wrap { overflow-x: auto; }
+.capstone-table-wrap { min-width: 0; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .capstone-data-card table { width: 100%; border-collapse: collapse; font-size: 16px; white-space: nowrap; }
 .capstone-data-card th { padding: 9px 10px; border-bottom: 1px solid #dfe9e5; background: #f5f9f8; color: #758781; font-weight: 600; text-align: left; }
 .capstone-data-card td { padding: 10px; border-bottom: 1px solid #edf2f0; color: #3d5b55; }

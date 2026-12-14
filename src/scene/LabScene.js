@@ -143,7 +143,7 @@ export class LabScene {
     context.lineWidth = 2;
     context.stroke();
     context.fillStyle = '#173c38';
-    context.font = '500 42px KaiTi, "Kaiti SC", STKaiti, serif';
+    context.font = '500 42px "Times New Roman", Times, KaiTi, "Kaiti SC", STKaiti, serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillText(text, 256, 64, 390);
