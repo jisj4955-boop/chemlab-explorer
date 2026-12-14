@@ -9,6 +9,8 @@ ChemLab 是一个**纯前端、可离线运行**的普通化学学习平台：�
 [![Node](https://img.shields.io/badge/node-%E2%89%A520.19-2f8f7f.svg)](package.json)
 [![Version](https://img.shields.io/badge/version-0.1.0--beta.1-f0a25a.svg)](CHANGELOG.md)
 
+**在线体验：** <https://jisj4955-boop.github.io/chemlab-explorer/> — 打开就能用，不用安装、不用注册，学习记录只存在你自己的浏览器里。
+
 ![首页](docs/screenshots/home-desktop.png)
 
 ## 这是什么
