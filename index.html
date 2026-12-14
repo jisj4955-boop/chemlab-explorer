@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7faf9" />
+    <meta name="description" content="ChemLab 普通化学探索实验室：从微观粒子到化学平衡，在可操作的虚拟实验里学懂普通化学。" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e8f5f1'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2378e6d0'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='10' fill='none' stroke='%2378e6d0' stroke-width='3' transform='rotate(35 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='10' fill='none' stroke='%23ffab85' stroke-width='3' transform='rotate(-35 32 32)'/%3E%3C/svg%3E" />
+    <title>ChemLab · 普通化学探索实验室</title>
+    <style>
+      .boot-screen{box-sizing:border-box;min-height:100vh;display:grid;place-content:center;justify-items:center;padding:32px;text-align:center;font-family:KaiTi,"Kaiti SC",STKaiti,"楷体",serif;color:#526a63;background:radial-gradient(circle at 50% 38%,#e4f4ef,transparent 34%),#f8fbfa}
+      .boot-mark{width:82px;height:82px;display:grid;place-items:center;border:1px solid #cfe2dc;border-radius:26px;background:rgba(255,255,255,.82);box-shadow:0 18px 50px rgba(40,96,80,.1);color:#278f84}
+      .boot-mark svg{width:54px;height:54px;animation:boot-turn 8s linear infinite}
+      .boot-screen h1{margin:22px 0 4px;color:#173e36;font-size:30px;font-weight:600;letter-spacing:.04em}
+      .boot-screen p{margin:8px 0;color:#6c807a;font-size:16px;letter-spacing:.06em}
+      .boot-progress{width:180px;height:3px;margin-top:24px;overflow:hidden;border-radius:9px;background:#dcebe6}
+      .boot-progress i{display:block;width:45%;height:100%;border-radius:inherit;background:#55aa99;animation:boot-load 1.5s ease-in-out infinite}
+      .boot-recovery{display:none;max-width:360px;margin-top:24px;padding:18px 22px;border:1px solid #e6d9ce;border-radius:16px;background:#fffaf6}
+      .boot-recovery strong{color:#835d48;font-size:16px}.boot-recovery p{letter-spacing:0;line-height:1.7}
+      .boot-recovery button{padding:9px 18px;border:0;border-radius:10px;background:#278f84;color:#fff;font:inherit;cursor:pointer}
+      .boot-screen.is-stalled .boot-recovery{display:block}.boot-screen.is-stalled .boot-progress{display:none}.boot-screen.is-stalled .boot-mark svg{animation-play-state:paused}
+      @keyframes boot-turn{to{transform:rotate(360deg)}}@keyframes boot-load{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
+      @media(prefers-reduced-motion:reduce){.boot-mark svg,.boot-progress i{animation:none}}
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="boot-screen" aria-live="polite">
+        <div class="boot-mark"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="32" cy="32" r="4" fill="currentColor"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(35 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(-35 32 32)"/><circle cx="53" cy="46" r="3" fill="currentColor" stroke="none"/></svg></div>
+        <h1>ChemLab</h1>
+        <p>正在装载课程与实验</p>
+        <div class="boot-progress" aria-hidden="true"><i></i></div>
+        <div class="boot-recovery" role="alert"><strong>这次启动有点慢</strong><p>资源可能没有加载完整。你的学习记录仍保存在本机，可以直接重新加载。</p><button id="boot-retry" type="button">重新加载</button></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const showRecovery = () => document.querySelector('.boot-screen')?.classList.add('is-stalled');
+        const timer = window.setTimeout(showRecovery, 10000);
+        window.__chemlabBootReady = () => window.clearTimeout(timer);
+        document.querySelector('#boot-retry').addEventListener('click', () => window.location.reload());
+        window.addEventListener('error', () => { if (document.querySelector('.boot-screen')) showRecovery(); }, true);
+      })();
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

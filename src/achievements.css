@@ -1,0 +1,227 @@
+.achievements-view,
+.quiz-view.exam-intro,
+.quiz-view.exam-result,
+.quiz-view.exam-running {
+  display: grid;
+  gap: 22px;
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+.achievement-group {
+  display: grid;
+  gap: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.achievement-note {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 12px;
+}
+
+.achievement-card {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--paper-soft);
+  color: var(--muted);
+  text-align: left;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+
+.achievement-card:hover { transform: translateY(-2px); border-color: #b8d9d0; box-shadow: var(--shadow-sm); }
+
+.achievement-card svg { color: var(--faint); }
+.achievement-card strong { color: var(--text); font-size: 1rem; }
+.achievement-card p { font-size: 1rem; line-height: 1.5; }
+.achievement-card time { font-size: 1rem; color: var(--faint); }
+
+.achievement-card.is-unlocked {
+  background: linear-gradient(150deg, var(--mint-soft), #ffffff 65%);
+  border-color: #bfe2d9;
+  color: var(--text);
+}
+
+.achievement-card.is-unlocked svg { color: var(--mint); }
+.achievement-card.is-unlocked strong { color: var(--mint); }
+
+.achievement-locked {
+  font-size: 1rem;
+  letter-spacing: .06em;
+  color: var(--faint);
+}
+
+.achievement-card.achievement-hidden {
+  justify-items: center;
+  text-align: center;
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: var(--paper-soft);
+}
+
+.achievement-card.achievement-hidden strong { color: var(--faint); letter-spacing: .1em; }
+.achievement-card.achievement-hidden p { color: var(--faint); }
+
+.achievement-q {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--line-strong);
+}
+
+.achievement-modal { width: min(520px, 100%); }
+.achievement-particle-visual { height: 210px; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: radial-gradient(circle at 50% 50%, #354b47, #142e32 58%, #0d222b); }
+.achievement-medal { z-index: 2; width: 86px; height: 86px; display: grid; place-items: center; border: 1px solid rgba(255,231,171,.65); border-radius: 50%; background: radial-gradient(circle at 35% 28%, #fff3c9, #d6a957 58%, #88652e); color: #4f3e25; box-shadow: 0 0 25px rgba(248,213,136,.42), 0 0 70px rgba(248,213,136,.18); }
+.achievement-medal strong { font-size: 38px; color: #624c2c; }
+.achievement-visual-label { position: absolute; z-index: 2; bottom: 18px; color: #f5deb0; font-size: 16px; letter-spacing: .15em; }
+.achievement-particle-visual.is-celebration .achievement-medal { animation: medal-arrive .7s cubic-bezier(.2,.8,.2,1) both; }
+.achievement-burst { position: absolute; z-index: 1; width: 130px; height: 130px; border: 1px solid rgba(248,213,136,.26); border-radius: 50%; animation: achievement-ring 2.4s ease-out infinite; }
+.achievement-detail-copy { padding: 22px 4px 4px; text-align: center; }
+.achievement-detail-copy h3 { margin: 9px 0; color: var(--ink); font-size: 25px; }
+.achievement-detail-copy p { color: var(--muted); font-size: 16px; line-height: 1.85; }
+.achievement-detail-copy time { display: inline-flex; align-items: center; gap: 5px; margin-top: 16px; color: var(--mint); font-size: 16px; }
+.achievement-detail-copy .achievement-locked { display: block; margin-top: 16px; line-height: 1.7; }
+.achievement-detail-close { width: 100%; margin-top: 20px; }
+.achievement-modal.is-new { box-shadow: 0 25px 90px rgba(21,55,47,.28), 0 0 60px rgba(232,197,120,.14); }
+
+@keyframes medal-arrive {
+  from { opacity: 0; transform: scale(.45) rotate(-16deg); }
+  65% { transform: scale(1.1) rotate(3deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes achievement-ring {
+  from { opacity: .65; transform: scale(.6); }
+  to { opacity: 0; transform: scale(2.1); }
+}
+
+.exam-gate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: var(--paper);
+  color: var(--faint);
+  box-shadow: var(--shadow-sm);
+}
+
+.exam-gate > div { flex: 1; display: grid; gap: 4px; }
+.exam-gate strong { color: var(--text); font-size: 1rem; }
+.exam-gate p { color: var(--muted); font-size: 1rem; line-height: 1.55; }
+
+.exam-gate.is-open {
+  background: linear-gradient(140deg, var(--mint-soft), #ffffff 60%);
+  border-color: #bfe2d9;
+}
+
+.exam-gate.is-open > svg { color: var(--mint); }
+
+.exam-history {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.exam-history ol {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.exam-history li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 1rem;
+}
+
+.exam-history li strong { color: var(--mint); font-size: 1rem; min-width: 3.2em; }
+.exam-history time { color: var(--faint); font-size: 1rem; }
+
+.exam-countdown-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--coral-soft);
+  color: var(--coral);
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+
+.exam-countdown-wrap strong { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+.exam-section {
+  display: grid;
+  gap: 14px;
+}
+
+.exam-section > h2 {
+  font-size: 1.02rem;
+  color: var(--ink);
+  border-left: 3px solid var(--mint);
+  padding-left: 10px;
+}
+
+.exam-question.is-correct { border-color: #bfe2d9; }
+.exam-question.is-wrong { border-color: #e8c9c9; }
+
+.exam-order {
+  display: grid;
+  gap: 8px;
+}
+
+.exam-order label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: var(--paper-soft);
+  font-size: 1rem;
+}
+
+.exam-order label span { flex: 1; }
+.exam-order select { min-width: 7.5em; }
+
+.exam-part {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--paper-soft);
+}
+
+.exam-part label { font-size: 1rem; color: var(--text); }
+.exam-part input { width: 100%; }
+.exam-part.is-correct { border-color: #bfe2d9; background: var(--mint-soft); }
+.exam-part.is-wrong { border-color: #e8c9c9; background: #fdf6f5; }
+
+@media (max-width: 680px) {
+  .exam-gate { flex-wrap: wrap; }
+  .exam-gate button { width: 100%; }
+  .achievement-grid { grid-template-columns: 1fr; }
+}

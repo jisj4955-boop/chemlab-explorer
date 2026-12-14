@@ -1,0 +1,57 @@
+{
+  "name": "chemlab-explorer",
+  "version": "0.1.0-beta.1",
+  "description": "ChemLab 普通化学探索实验室：把化学讲明白，再亲手验证。可离线运行的可视化虚拟实验与分层练习平台。",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "chemistry",
+    "general-chemistry",
+    "virtual-lab",
+    "education",
+    "learning",
+    "simulation",
+    "three.js",
+    "vite"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "files": [
+    "src/",
+    "tests/",
+    "tools/",
+    "index.html",
+    "vite.config.js",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jisj4955-boop/chemlab-explorer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jisj4955-boop/chemlab-explorer/issues"
+  },
+  "homepage": "https://github.com/jisj4955-boop/chemlab-explorer#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify": "npm run test && npm run build"
+  },
+  "dependencies": {
+    "@fontsource/noto-serif-sc": "^5.3.2",
+    "three": "^0.182.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.0",
+    "vitest": "^4.0.0"
+  }
+}

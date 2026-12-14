@@ -1,0 +1,62 @@
+name: 内容纠错
+description: 概念、公式、数值、解析或教材出处有误
+title: "[内容] "
+labels: ["content", "accuracy"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        教学材料里的事实错误优先级最高。请把**依据**写清楚（教材、版次、页码或可复算的推导）。
+
+  - type: input
+    id: location
+    attributes:
+      label: 位置
+      description: 章节 + 节名 + 页面视图，或题目原文开头
+      placeholder: "第 7 章 化学反应速率 / 活化能与催化剂 / 巩固练习 第 2 题"
+    validations:
+      required: true
+
+  - type: textarea
+    id: quote
+    attributes:
+      label: 原文
+      description: 复制有问题的段落、公式或选项
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 哪里不对
+      description: 概念误用、单位或有效数字错误、条件缺失、解析推不出结论等
+    validations:
+      required: true
+
+  - type: textarea
+    id: correction
+    attributes:
+      label: 建议改成什么
+      description: 给出正确表述或正确选项，以及推导过程
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: 依据
+      description: 教材（书名、版次、章节/页码）、标准或可复算数据
+      placeholder: "《普通化学原理》（第 4 版）第 11 章 11.1，印刷页 224–229"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: 影响程度
+      options:
+        - 会让人学错（必须改）
+        - 表述不严谨但结论没错
+        - 排版或笔误
+    validations:
+      required: true

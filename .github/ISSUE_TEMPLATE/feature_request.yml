@@ -1,0 +1,40 @@
+name: 功能建议
+description: 想要新的实验、题型、视图或使用方式
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 谁在什么情况下遇到什么问题
+      placeholder: "大一学生复习酸碱滴定，想知道自己为什么总在计量点判断上出错……"
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你希望的解决方式
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+    validations:
+      required: false
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 大致涉及
+      options:
+        - 课程内容 / 题库
+        - 实验与交互
+        - 学习路径与诊断
+        - 界面与可达性
+        - 工程与部署
+    validations:
+      required: true

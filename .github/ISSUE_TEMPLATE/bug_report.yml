@@ -1,0 +1,90 @@
+name: 报告 Bug / 交互问题
+description: 页面报错、按钮无效、进度丢失、布局错乱等
+title: "[Bug] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请尽量填完整，尤其是**复现步骤**和**环境**，这决定了我们能不能重现。
+        安全问题请不要走这里，见 SECURITY.md。
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 问题出现在哪里
+      options:
+        - 首页 / 学习路径 / 诊断
+        - 知识学习（讲义）
+        - 模型探究（参数与曲线）
+        - 巩固练习
+        - 本章小测
+        - 章末综合实验 / 实验台
+        - 成就墙 / 终测
+        - 移动端布局
+        - 构建或测试命令
+    validations:
+      required: true
+
+  - type: input
+    id: page
+    attributes:
+      label: 具体页面或链接
+      description: 页面的 hash 路由或完整网址，例如 `#/module/acids/lab`
+      placeholder: "#/lesson/atomic-structure/learn"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从打开页面开始，一步一步写；写清第几次操作后出现问题
+      placeholder: |
+        1. 打开 ?test=1&fresh=1
+        2. 进入第 3 章 → 本章综合实验
+        3. 把锥形瓶拖到滴定管下方
+        4. 点击「逐滴加入」……
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      description: 浏览器与版本、操作系统、屏幕尺寸或设备型号
+      placeholder: "Chrome 131 / Windows 11 / 1440×900；iPhone 14 Safari"
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 截图、录屏或控制台报错
+      description: 可直接拖拽图片；控制台报错请贴 F12 → Console 的文本
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 我已经在 `?test=1` 的空白测试模式下复现过（如果问题与进度有关）
+          required: false
+        - label: 我搜索过现有 issue，没有重复
+          required: true

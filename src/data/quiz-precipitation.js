@@ -1,0 +1,78 @@
+export const QUIZ = [
+  {
+    id: 'quiz-precip-01', type: 'choice',
+    stem: '等体积混合 0.0010 mol/L CaCl2 与 0.0010 mol/L Na2CO3（Ksp(CaCO3)=3.36×10⁻⁹），判断与 Q 值为',
+    options: [
+      'Q=2.5×10⁻⁷>Ksp，生成沉淀',
+      'Q=2.5×10⁻⁷<Ksp，不生成沉淀',
+      'Q=1.0×10⁻⁶>Ksp，生成沉淀',
+      'Q=3.36×10⁻⁹，恰好饱和',
+    ],
+    answer: 0,
+    why: '等体积混合各离子减半为 5.0e-4 mol/L，Q=5.0e-4×5.0e-4=2.5e-7>3.36e-9，生成 CaCO3 沉淀；1.0e-6 是漏掉稀释因子、用混合前浓度算出的错误 Q。',
+  },
+  {
+    id: 'quiz-precip-02', type: 'choice',
+    stem: '25 ℃ Ksp(Ag2CrO4)=1.12×10⁻¹²，其在 0.010 mol/L Na2CrO4 溶液中的溶解度 s 约为',
+    options: ['1.1×10⁻⁵ mol/L', '6.5×10⁻⁵ mol/L', '1.12×10⁻¹⁰ mol/L', '1.0×10⁻⁶ mol/L'],
+    answer: 0,
+    why: 'Ag2CrO4⇌2Ag++CrO42-：(2s)²(0.010+s)=Ksp，s≪0.010 时 s≈√(Ksp/0.010)=√1.12e-10=1.06e-5≈1.1e-5 mol/L；6.5e-5 是纯水中 (Ksp/4)^(1/3) 的值，同离子使其减小约 6 倍。',
+  },
+  {
+    id: 'quiz-precip-03', type: 'numeric',
+    stem: '25 ℃ AgCl（Ksp=1.8×10⁻¹⁰）在 0.10 mol/L NaCl 溶液中的溶解度为多少 mol/L？（科学计数法，如 1.8e-9）',
+    answer: { value: 1.8e-9, tolerance: 0.02, unit: 'mol/L' },
+    why: 's(c0+s)=Ksp，c0=0.10 mol/L：s≈Ksp/c0=1.8e-10/0.10=1.8e-9 mol/L；回查 s≪0.10 成立，比纯水中 1.34e-5 mol/L 小约四个数量级。',
+  },
+  {
+    id: 'quiz-precip-04', type: 'numeric',
+    stem: '室温饱和碳酸水溶液视为 0.0400 mol/L（Ka1=4.5×10⁻⁷，Ka2=9.7×10⁻¹¹，Ksp(CaCO3)=3.36×10⁻⁹）。向其中加入等体积的 CaCl2 与 Ca(OH)2 混合溶液，CaCl2 浓度为 x mol/L、Ca(OH)2 浓度为 y mol/L，且 x+y=0.100。求 y 为多少 mol/L 时混合后恰好有 CaCO3 沉淀生成？（科学计数法，如 2.34e-3）',
+    answer: { value: 2.34e-3, tolerance: 0.05, unit: 'mol/L' },
+    why: '混合后 [Ca2+]=(x+y)/2=0.050、碳酸总浓度 0.0200；恰好沉淀需 [CO32-]=Ksp/0.050=6.72e-8，δ=3.36e-6，解 [H+]²+Ka1[H+]+Ka1Ka2=Ka1Ka2/δ 得 [H+]=3.39e-6；质子条件 y=[HCO3-]+2[CO32-]+[OH-]-[H+]=0.0200×0.1173+…≈2.34e-3 mol/L（x≈0.0977）。',
+  },
+  {
+    id: 'quiz-precip-05', type: 'choice',
+    stem: '等体积混合 0.0200 mol/L AgNO3 与 0.0100 mol/L NaCl（Ksp(AgCl)=1.8×10⁻¹⁰），平衡时 [Cl⁻] 约为',
+    options: ['3.6×10⁻⁸ mol/L', '1.34×10⁻⁵ mol/L', '0', '5.0×10⁻³ mol/L'],
+    answer: 0,
+    why: '混合后 [Ag+]=0.0100、[Cl-]=0.0050：Q=5.0e-8≫Ksp，Cl- 几乎沉淀完全，余 [Ag+]≈0.0050；[Cl-]=Ksp/[Ag+]=1.8e-10/0.0050=3.6e-8 mol/L；自由离子不为零，1.34e-5 只适用于等量混合。',
+  },
+  {
+    id: 'quiz-precip-06', type: 'numeric',
+    stem: '室温饱和碳酸水溶液视为 0.0400 mol/L（Ka1=4.5×10⁻⁷，Ka2=9.7×10⁻¹¹），其 pH 为多少？（保留两位小数）',
+    answer: { value: 3.87, tolerance: 0.01, unit: '' },
+    why: 'c/Ka1≈8.9e4≫400：[H+]≈√(Ka1·c)=√(4.5e-7×0.0400)=√1.8e-8=1.34e-4 mol/L，pH=-lg(1.34e-4)=3.87；第二步电离与水的电离贡献均可忽略。',
+  },
+  {
+    id: 'quiz-precip-07', type: 'multi',
+    stem: '（多选）关于难溶电解质的沉淀溶解平衡，下列说法正确的有',
+    options: [
+      'Ksp 只随温度改变，加入共同离子不改变 Ksp',
+      'AB2 型盐在纯水中满足 Ksp=4s³',
+      'Q>Ksp 时溶液过饱和，倾向析出沉淀',
+      '沉淀完全后溶液中相应自由离子浓度为零',
+      '对任何难溶盐都有 s=√Ksp',
+    ],
+    answer: [0, 1, 2],
+    why: 'Ksp 为温度函数；AB2 型 [A]=s、[B]=2s 得 Ksp=4s³；Q>Ksp 过饱和析出；平衡时自由离子非零（如等量 AgCl 沉淀后 s=√Ksp=1.34e-5）；s=√Ksp 仅适用 AB 型。',
+  },
+  {
+    id: 'quiz-precip-08', type: 'choice',
+    stem: '含 [Cl⁻]=[I⁻]=0.010 mol/L 的溶液中缓慢加入 AgNO3（Ksp(AgI)=8.5×10⁻¹⁷，Ksp(AgCl)=1.8×10⁻¹⁰）。当 AgCl 恰好开始沉淀时，残留 [I⁻] 约为',
+    options: ['4.7×10⁻⁹ mol/L', '8.5×10⁻¹⁵ mol/L', '0.010 mol/L', '1.8×10⁻⁸ mol/L'],
+    answer: 0,
+    why: 'AgCl 开始沉淀的临界 [Ag+]=1.8e-10/0.010=1.8e-8 mol/L；此时 [I-]=Ksp(AgI)/[Ag+]=8.5e-17/1.8e-8=4.7e-9 mol/L，I- 已沉淀约 99.99995%，分步沉淀分离极完全。',
+  },
+  {
+    id: 'quiz-precip-09', type: 'multi',
+    stem: '（多选）向室温饱和碳酸水溶液（0.0400 mol/L，Ka1=4.5×10⁻⁷，Ka2=9.7×10⁻¹¹；Ksp(CaCO3)=3.36×10⁻⁹）中进行下列操作，判断正确的有',
+    options: [
+      '加入等体积 0.100 mol/L CaCl2，Q≈2.4×10⁻¹²<Ksp，不能生成沉淀',
+      '加入等体积 0.100 mol/L Ca(OH)2，碳酸几乎全部转为 CO3²⁻，Q≈1.0×10⁻³>Ksp，生成沉淀',
+      '加入等体积 0.100 mol/L CaCl2 会立即生成大量 CaCO3 沉淀',
+      '加 Ca(OH)2 后混合液 [OH⁻]≈0.10 mol/L，δ(CO3²⁻)≈0.999',
+    ],
+    answer: [0, 1, 3],
+    why: '加 CaCl2：[Ca2+]=0.050、[CO32-]=9.7e-11/2=4.85e-11，Q=2.4e-12≪Ksp 不沉淀；加 Ca(OH)2：[OH-]=0.10、[H+]=1e-13，δ=Ka1Ka2/([H+]²+Ka1[H+]+Ka1Ka2)≈0.999，[CO32-]≈0.020，Q=0.050×0.020=1.0e-3≫Ksp 必沉淀。',
+  },
+];
