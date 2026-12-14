@@ -84,7 +84,7 @@ Nₐ    = M / (ρ × S × d)      S ≈ 0.22 nm²
 
 ## 界面预览
 
-| 知识学习（含教材出处与模型边界） | 章末综合实验（分阶段 + 报告） |
+| 知识学习（含模型边界与易错点） | 章末综合实验（分阶段 + 报告） |
 | --- | --- |
 | ![知识学习](docs/screenshots/learn-desktop.png) | ![综合实验](docs/screenshots/capstone-kinetics-desktop.png) |
 
@@ -127,7 +127,7 @@ npm run verify     # 测试 + 构建，提交前建议跑这个
 - `tests/chemistry.test.js`、`numerics.test.js`：摩尔质量、pH、平衡与数值求根等计算内核。
 - `tests/capstone-*.test.js`：每个章末实验的阶段推进、读数校验与报告判分。
 - `tests/*-machine.test.js`：实验、练习、章末实验状态机的合法迁移。
-- `tests/curriculum-content.test.js`：课程内容完整性（每节的易错点、模型说明、练习与教材出处齐备）。
+- `tests/curriculum-content.test.js`：课程内容完整性（每节的易错点、模型说明、练习、图表数据与章号归属齐备）。
 - `tests/workbench-render-safety.test.js`：渲染层 XSS 与边界值安全。
 
 > 浏览器端的人工验收可从 [`docs/TESTING.md`](docs/TESTING.md) 里的清单开始；`tests/browser-deep-driver.js` 是给浏览器控制台使用的交互脚本，不参与 `npm test`。
